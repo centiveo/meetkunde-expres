@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Meetkunde Express</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning for 11-12 year olds: cheerful, clear, encouraging, never babyish
+   IDEA a transit network map: each topic is a station, each domain a coloured line, stars are ticket stamps
+   PICTURE the line map itself on the start screen; per lesson one large drawn figure; per question a fresh drawing
+   COLOUR white ground, dark ink, five transit line colours: red, blue, green, orange, purple
+   TYPE Fredoka display + Nunito text
+   LAYOUT map rows full width; lesson figure left and text right; quiz card centred; under 600px everything stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#11131a);--ink:light-dark(#161821,#eef0f6);--card:light-dark(#ffffff,#191c26);--soft:light-dark(#f3f4f8,#1e2231);--line:light-dark(#dcdfe8,#343a4d);--mute:light-dark(#575c6d,#aab0c0);--grid:light-dark(#e2e5ee,#2d3244);--f1:light-dark(#cfe1fd,#284a7c);--f2:light-dark(#ffd6a0,#7a4c12);--l1:#e3263a;--l2:#1f6fe0;--l3:#0b9b69;--l4:#ee7f00;--l5:#7a3fe0;--ok:#11a04f;--bad:#d9303f;--lc:var(--l2)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.08;letter-spacing:-.01em;margin:0}
+button{font:inherit;color:inherit}
+a{color:inherit}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px;flex:1 1 320px;text-decoration:none}
+.brand svg{width:74px;height:auto;flex:none}
+.brand h1{font-size:clamp(28px,4vw,42px)}
+.brand p{margin:2px 0 0;color:var(--mute);font-size:16px}
+.ticket{display:flex;align-items:center;gap:14px;background:var(--soft);border-radius:14px;padding:10px 16px;border:2px dashed var(--line)}
+.ticket b{font:600 30px Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.ticket small{display:block;color:var(--mute);font-size:14px;line-height:1.2}
+.meter{width:120px;height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--l4);border-radius:5px}
+.map{display:grid;gap:12px}
+.mline{--n:4;border-radius:18px;padding:16px 18px 10px;background:color-mix(in srgb,var(--lc) 7%,var(--bg));border:1px solid color-mix(in srgb,var(--lc) 25%,transparent)}
+.lname{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.badge{width:34px;height:34px;border-radius:9px;background:var(--lc);color:#fff;display:grid;place-items:center;font:600 19px Fredoka,sans-serif;flex:none}
+.lname h2{font-size:22px}
+.lname span.cnt{margin-left:auto;color:var(--mute);font-size:15px;white-space:nowrap}
+.track{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));position:relative}
+.track::before{content:"";position:absolute;top:19px;left:calc(50% / var(--n));right:calc(50% / var(--n));height:10px;border-radius:5px;background:var(--lc)}
+.stop{display:flex;flex-direction:column;align-items:center;gap:4px;text-decoration:none;padding:0 6px 8px;position:relative;text-align:center;border-radius:12px}
+.stop:focus-visible{outline:3px solid var(--lc);outline-offset:2px}
+.dotc{width:48px;height:48px;border-radius:50%;background:var(--card);border:7px solid var(--lc);display:grid;place-items:center;font:600 15px Fredoka,sans-serif;transition:transform .15s;flex:none}
+.stop:hover .dotc{transform:scale(1.12)}
+.stop.full .dotc{background:var(--lc);color:#fff}
+.sname{font-weight:800;font-size:16px;line-height:1.25}
+.stars{display:flex;gap:2px;justify-content:center}
+.stars svg{width:17px;height:17px}
+.so{fill:var(--line)}
+.sf{fill:#f5b800}
+.mixrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;cursor:pointer;text-decoration:none}
+.btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.lc{background:var(--lc);border-color:var(--lc);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+.btn:focus-visible,.ch:focus-visible,.reveal:focus-visible,.tab:focus-visible{outline:3px solid var(--l4);outline-offset:2px}
+.note{color:var(--mute);font-size:14px}
+.lhead{background:var(--lc);color:#fff}
+.lhead .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center}
+.back{justify-self:start;background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;min-height:44px;padding:8px 14px;font-weight:800;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.lhead h2{font-size:clamp(26px,3.6vw,40px)}
+.lhead p{margin:4px 0 0;opacity:.92;font-size:14px}
+.tabs{display:flex;background:rgba(0,0,0,.18);border-radius:12px;padding:4px;gap:4px}
+.tab{border:0;background:transparent;color:#fff;font-weight:800;min-height:42px;padding:6px 16px;border-radius:9px;cursor:pointer}
+.tab[aria-selected=true]{background:#fff;color:var(--lc)}
+.learn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(18px,3vw,40px);align-items:start}
+.lpic{margin:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;position:sticky;top:14px}
+.lpic>svg{width:100%;height:auto;display:block}
+.ltxt p{margin:0 0 12px}
+.keys{padding:0;margin:0 0 14px;list-style:none;display:grid;gap:10px}
+.keys li{padding-left:22px;position:relative}
+.keys li::before{content:"";position:absolute;left:2px;top:.5em;width:11px;height:11px;border-radius:50%;border:3px solid var(--lc)}
+.tip{background:color-mix(in srgb,var(--l4) 14%,var(--bg));border-radius:14px;padding:12px 16px;margin:14px 0}
+.tip b{color:light-dark(#a24f00,#ffb45c)}
+.tbl{border-collapse:collapse;width:100%;margin:6px 0 14px;font-size:16px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.tbl th{font-weight:800;background:var(--soft)}
+.tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
+.tscroll{overflow-x:auto}
+h3{font-size:24px;margin:26px 0 12px}
+.exs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.ex{background:var(--soft);border-radius:14px;padding:14px 16px}
+.ex p{margin:0 0 8px}
+.reveal{border:2px solid var(--lc);background:transparent;color:var(--ink);border-radius:10px;min-height:40px;padding:4px 12px;font-weight:800;cursor:pointer}
+.ans{font-weight:700;border-left:4px solid var(--lc);padding-left:10px}
+.gorow{display:flex;justify-content:center;margin:26px 0 6px}
+.quiz{max-width:820px;margin:0 auto}
+.qtop{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.pips{display:flex;gap:6px;flex:1;flex-wrap:wrap}
+.pip{flex:1;min-width:16px;max-width:60px;height:10px;border-radius:5px;background:var(--line)}
+.pip.ok{background:var(--ok)}
+.pip.no{background:var(--bad)}
+.pip.now{background:var(--lc)}
+.qn{color:var(--mute);font-weight:700;white-space:nowrap;font-size:15px}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,28px);box-shadow:0 2px 0 var(--line)}
+.from{display:inline-block;font-size:14px;font-weight:800;color:var(--lc);margin-bottom:4px}
+.qq{font-size:clamp(19px,2.4vw,22px);font-weight:700;margin:0 0 14px;line-height:1.4}
+.qpic{display:flex;justify-content:center;margin:0 0 16px}
+.qpic>svg{width:100%;max-width:520px;height:auto;max-height:360px}
+.chs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.ch{border:2px solid var(--line);background:var(--card);border-radius:14px;min-height:54px;padding:10px 14px;text-align:left;cursor:pointer;font-weight:700;font-size:17px;display:flex;align-items:center;gap:10px}
+.ch:hover:not(:disabled){border-color:var(--lc);background:color-mix(in srgb,var(--lc) 7%,var(--card))}
+.ch .k{width:28px;height:28px;border-radius:8px;background:var(--soft);display:grid;place-items:center;font-size:14px;flex:none}
+.chs.pics{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.chs.pics .ch{flex-direction:column;align-items:stretch;padding:8px}
+.chs.pics .ch>svg{width:100%;height:auto;max-height:190px}
+.ch.good{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.ch.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.ch:disabled{cursor:default}
+.numrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.numrow input{font:700 20px Nunito,sans-serif;width:150px;min-height:50px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.numrow input:focus{outline:3px solid var(--lc);outline-offset:1px}
+.numrow .u{font-weight:800}
+.fb{margin-top:16px;border-radius:14px;padding:14px 16px}
+.fb.ok{background:color-mix(in srgb,var(--ok) 13%,var(--card))}
+.fb.no{background:color-mix(in srgb,var(--bad) 11%,var(--card))}
+.fb b.h{font:600 22px Fredoka,sans-serif;display:block;margin-bottom:2px}
+.fb.ok b.h{color:var(--ok)}
+.fb.no b.h{color:var(--bad)}
+.fb p{margin:4px 0 12px}
+.result{text-align:center;padding:10px 0}
+.result .big{display:flex;justify-content:center;gap:10px;margin:12px 0}
+.result .big svg{width:64px;height:64px}
+.result h2{font-size:clamp(30px,4vw,44px)}
+.result .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.stamp{display:inline-block;border:4px solid var(--lc);color:var(--lc);border-radius:12px;padding:6px 16px;font:600 22px Fredoka,sans-serif;transform:rotate(-6deg);margin-top:6px}
+@media (prefers-reduced-motion:no-preference){.stamp{animation:thump .5s cubic-bezier(.3,1.6,.5,1) both}@keyframes thump{from{transform:rotate(-6deg) scale(2.2);opacity:0}to{transform:rotate(-6deg) scale(1);opacity:1}}}
+.confirm{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+svg text{font-family:Nunito,system-ui,sans-serif;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.lb{font-size:15px;font-weight:700;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.lb.s{font-size:13px}
+.lb.big{font-size:20px;font-weight:800}
+.lb.l{text-anchor:start}
+.lb.m{fill:var(--mute)}
+.gl{stroke:var(--grid);stroke-width:1}
+.ax{stroke:var(--ink);stroke-width:1.8}
+.sh{fill:var(--f1);stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.im{fill:var(--f2);stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.nf{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linejoin:round}
+.ghost{fill:none;stroke:var(--mute);stroke-width:1.8;stroke-dasharray:5 4}
+.ln{stroke:var(--ink);stroke-width:2.2;fill:none;stroke-linecap:round}
+.thin{stroke-width:1.5}
+.thick{stroke-width:3}
+.fade{stroke-dasharray:2 6;stroke-width:3}
+.hid{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4;fill:none;opacity:.75}
+.dg{stroke:var(--l1);stroke-width:2}
+.base{stroke:var(--l2);stroke-width:5;stroke-linecap:round}
+.hgt{stroke:var(--l1);stroke-width:2.4;stroke-dasharray:7 5}
+.axis{stroke:var(--l5);stroke-width:2.6;stroke-dasharray:9 6}
+.cand{stroke:var(--l1);stroke-width:2.2;stroke-dasharray:6 5}
+.pt{fill:var(--ink)}
+.ptc{fill:var(--l1)}
+.fa{fill:var(--f1);fill-opacity:.6;stroke:none}
+.fa2{fill:var(--f1)}
+.c1{fill:var(--f1);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.c2{fill:light-dark(#9ec2f7,#1d3961);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.c3{fill:light-dark(#6f9fe8,#152c4d);stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round}
+.cell{fill:var(--f1);stroke:var(--ink);stroke-width:1.8}
+.cellc{fill:var(--l4);stroke:var(--ink);stroke-width:1.8}
+.box{fill:none;stroke:var(--line);stroke-width:2}
+.va{fill:var(--l2);fill-opacity:.13;stroke:var(--l2);stroke-width:2.5}
+.vb{fill:var(--l4);fill-opacity:.16;stroke:var(--l4);stroke-width:2.5}
+.hit{fill:transparent;cursor:pointer}
+.hit:hover{fill:color-mix(in srgb,var(--lc) 35%,transparent)}
+.hit.good{fill:var(--ok)}
+.hit.wrong{fill:var(--bad)}
+.done .hit{pointer-events:none}
+.road{stroke:var(--line);stroke-width:14;stroke-linecap:round;fill:none}
+.route{stroke:var(--l1);stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.grass{fill:light-dark(#dff3e8,#173326)}
+@media(max-width:860px){.learn{grid-template-columns:minmax(0,1fr)}.lpic{position:static}}
+@media(max-width:600px){
+.track{grid-template-columns:minmax(0,1fr)}
+.track::before{left:19px;right:auto;width:10px;height:auto;top:24px;bottom:24px}
+.stop{flex-direction:row;align-items:center;text-align:left;gap:12px;padding:5px 0}
+.stars{margin-left:auto}
+.lhead .wrap{grid-template-columns:minmax(0,1fr)}
+.tabs{justify-self:start}
+.ticket{width:100%}
+.meter{flex:1}
+}
+</style>
+</head>
+<body>
+<header class="top band">
+  <div class="wrap">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 120 70" aria-hidden="true"><rect x="4" y="14" width="78" height="38" rx="10" fill="#1f6fe0"/><rect x="82" y="24" width="32" height="28" rx="8" fill="#e3263a"/><rect x="14" y="22" width="16" height="14" rx="3" fill="#fff"/><rect x="36" y="22" width="16" height="14" rx="3" fill="#fff"/><rect x="58" y="22" width="16" height="14" rx="3" fill="#fff"/><polygon points="90,30 106,30 98,44" fill="#fff"/><rect x="0" y="56" width="120" height="5" rx="2.5" fill="#7a3fe0"/><circle cx="22" cy="56" r="7" fill="#161821"/><circle cx="62" cy="56" r="7" fill="#161821"/><circle cx="100" cy="56" r="7" fill="#161821"/><circle cx="22" cy="56" r="2.5" fill="#f5b800"/><circle cx="62" cy="56" r="2.5" fill="#f5b800"/><circle cx="100" cy="56" r="2.5" fill="#f5b800"/></svg>
+      <div><h1>Meetkunde Express</h1><p>Wiskunde voor het 6de leerjaar. Kies een halte, lees de uitleg en verdien sterren.</p></div>
+    </a>
+    <div class="ticket" aria-live="polite"><div><small>Jouw sterren</small><b id="tot">0</b><small id="totof">van 54</small></div><div class="meter"><i id="meter" style="width:0"></i></div></div>
+  </div>
+</header>
+<main id="app"></main>
+<script>
+{
+/* ========== hulpjes ========== */
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>String(Math.round(n*100)/100).replace('.',',');
+const D=Math.PI/180;
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],mul=(a,k)=>[a[0]*k,a[1]*k];
+const len=a=>Math.hypot(a[0],a[1]),unit=a=>mul(a,1/(len(a)||1));
+const rot=(p,a)=>[p[0]*Math.cos(a)-p[1]*Math.sin(a),p[0]*Math.sin(a)+p[1]*Math.cos(a)];
+const cen=ps=>mul(ps.reduce(add,[0,0]),1/ps.length);
+const r1=n=>Math.round(n*10)/10;
+const P=ps=>ps.map(p=>r1(p[0])+','+r1(p[1])).join(' ');
+const svg=(w,h,inner)=>`<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" role="img">${inner}</svg>`;
+const nest=(s,x,y,w,h)=>s.replace('<svg ',`<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
+const ln=(a,b,c='ln')=>`<line x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}" class="${c}"/>`;
+const pg=(ps,c='sh')=>`<polygon points="${P(ps)}" class="${c}"/>`;
+const pl=(ps,c='ln')=>`<polyline points="${P(ps)}" class="${c}"/>`;
+const tx=(p,t,c='lb')=>`<text x="${r1(p[0])}" y="${r1(p[1])}" class="${c}">${t}</text>`;
+const dt=(p,r=4.5,c='pt')=>`<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="${r}" class="${c}"/>`;
+const rect=(x,y,w,h,c='sh',rx=0)=>`<rect x="${r1(x)}" y="${r1(y)}" width="${r1(w)}" height="${r1(h)}" rx="${rx}" class="${c}"/>`;
+function fit(all,W,H,pad=34){const xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);const s=Math.min((W-2*pad)/((x1-x0)||1),(H-2*pad)/((y1-y0)||1));const ox=(W-s*(x1-x0))/2,oy=(H-s*(y1-y0))/2;return p=>[ox+(p[0]-x0)*s,H-oy-(p[1]-y0)*s]}
+const rmark=(V,A,B,k=11)=>{const u=mul(unit(sub(A,V)),k),w=mul(unit(sub(B,V)),k);return `<path d="M${P([add(V,u)])} L${P([add(add(V,u),w)])} L${P([add(V,w)])}" class="ln thin"/>`};
+const ticks=(a,b,n)=>{const m=mul(add(a,b),.5),d=unit(sub(b,a)),q=[-d[1],d[0]];let s='';for(let i=0;i<n;i++){const o=add(m,mul(d,(i-(n-1)/2)*5));s+=ln(add(o,mul(q,6)),sub(o,mul(q,6)),'ln thin')}return s};
+const sideLbl=(a,b,c,t,o=17)=>{const m=mul(add(a,b),.5),d=unit(sub(m,c));return tx(add(m,mul(d,o)),t)};
+const ngon=(n,r,a0=0)=>Array.from({length:n},(_,i)=>[r*Math.cos(a0+2*Math.PI*i/n),r*Math.sin(a0+2*Math.PI*i/n)]);
+const STAR='M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.2 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8z';
+const stars=(n,cls='stars')=>`<span class="${cls}">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${STAR}" class="${i<n?'sf':'so'}"/></svg>`).join('')}</span>`;
+
+/* ========== vraagtypes ========== */
+function mc(q,pic,right,wrongs,why){const ws=[...new Set(wrongs.filter(w=>w!==right))];const all=shuffle([right,...ws]);return{kind:'mc',q,pic,choices:all,ans:all.indexOf(right),why}}
+const tf=(q,v,why,pic='')=>({kind:'mc',q:'Waar of niet waar? <br>“'+q+'”',pic,choices:['Waar','Niet waar'],ans:v?0:1,why:why||(v?'Dat klopt.':'Dat klopt niet.')});
+const jn=(q,v,why,pic='')=>({kind:'mc',q,pic,choices:['Ja','Nee'],ans:v?0:1,why});
+const num=(q,pic,ans,unit,why,tol=1e-6)=>({kind:'num',q,pic,ans,unit,why,tol});
+const clk=(q,pic,target,why)=>({kind:'click',q,pic,target,why});
+const tfPool=pool=>()=>{const [s,v,w]=pick(pool);return tf(s,v,w||(v?'Dat klopt.':'Dat klopt niet.'))};
+
+/* ========== tekeningen ========== */
+function grid(nx,ny,c=26,p=14){const W=nx*c+2*p,H=ny*c+2*p;const X=x=>p+x*c,Y=y=>p+(ny-y)*c,T=q=>[X(q[0]),Y(q[1])];let g='';for(let i=0;i<=nx;i++)g+=ln([X(i),Y(0)],[X(i),Y(ny)],'gl');for(let j=0;j<=ny;j++)g+=ln([X(0),Y(j)],[X(nx),Y(j)],'gl');return{W,H,X,Y,T,g,nx,ny,c}}
+const hits=G=>{let s='';for(let x=0;x<=G.nx;x++)for(let y=0;y<=G.ny;y++)s+=`<circle cx="${G.X(x)}" cy="${G.Y(y)}" r="${G.c*.42}" class="hit" data-x="${x}" data-y="${y}"/>`;return s};
+function coordGrid(n=8,c=30){const L=34,T0=16,B=34,Rr=16;const W=L+n*c+Rr,H=T0+n*c+B;const X=x=>L+x*c,Y=y=>T0+(n-y)*c;let g='';for(let i=0;i<=n;i++){g+=ln([X(i),Y(0)],[X(i),Y(n)],'gl')+ln([X(0),Y(i)],[X(n),Y(i)],'gl');g+=tx([X(i),Y(0)+16],i,'lb s m')+(i?tx([X(0)-14,Y(i)],i,'lb s m'):'')}g+=ln([X(0),Y(0)],[X(n),Y(0)],'ax')+ln([X(0),Y(0)],[X(0),Y(n)],'ax')+tx([X(n)+2,Y(0)+30],'x','lb s')+tx([X(0)-24,Y(n)+2],'y','lb s');return{W,H,X,Y,T:q=>[X(q[0]),Y(q[1])],g,nx:n,ny:n,c}}
+
+function lineKind(t,la='A',lb='B',flip=false){
+  const a=R(-14,14)*D,c=[170,50];
+  const T=p=>add(c,rot(sub([flip?340-p[0]:p[0],p[1]],c),a));
+  const A=[120,50],B=[220,50];
+  let s='';
+  const l0=t===0?36:120,l1=t===2?220:304;
+  s+=ln(T([l0,50]),T([l1,50]),'ln thick');
+  if(t===0)s+=ln(T([8,50]),T([36,50]),'ln fade');
+  if(t<2)s+=ln(T([304,50]),T([332,50]),'ln fade');
+  const tick=p=>{const u=rot([0,8],a);return ln(sub(T(p),u),add(T(p),u),'ln')};
+  s+=(t>=1?dt(T(A),6):tick(A))+(t===2?dt(T(B),6):tick(B));
+  s+=tx(T([A[0],28]),la,'lb big')+tx(T([B[0],28]),lb,'lb big');
+  return svg(340,96,s);
+}
+function triSides(a,b,c,labels){const x=(b*b+c*c-a*a)/(2*c),y=Math.sqrt(Math.max(b*b-x*x,.01));let pts=[[0,0],[c,0],[x,y]];const ang=R(-20,20)*D;pts=pts.map(p=>rot(p,ang));const T=fit(pts,320,230,42);const S=pts.map(T);const C=cen(S);return svg(320,230,pg(S)+(labels?sideLbl(S[0],S[1],C,labels[2])+sideLbl(S[1],S[2],C,labels[0])+sideLbl(S[2],S[0],C,labels[1]):''))}
+function triAngles(A,B,C){const b=Math.sin(B*D)/Math.sin(C*D);let pts=[[0,0],[1,0],[b*Math.cos(A*D),b*Math.sin(A*D)]];const ang=R(-25,25)*D;pts=pts.map(p=>rot(p,ang));const T=fit(pts,340,230,30);const S=pts.map(T);let s=pg(S);[A,B,C].forEach((g,i)=>{const V=S[i],p1=S[(i+1)%3],p2=S[(i+2)%3];const bis=unit(add(unit(sub(p1,V)),unit(sub(p2,V))));if(g===90)s+=rmark(V,p1,p2,13);s+=tx(add(V,mul(bis,g<45?46:32)),g+'°','lb s')});return svg(340,230,s)}
+function polyPic(pts,W=260,H=200,extra){const T=fit(pts,W,H,26);const S=pts.map(T);return svg(W,H,pg(S)+(extra?extra(T):''))}
+
+/* ruimtefiguren */
+function prism(b,h){const n=b.length;const V=[...b.map(([x,z])=>[x,0,z]),...b.map(([x,z])=>[x,h,z])];const F=[[...Array(n).keys()],[...Array(n).keys()].map(i=>i+n)];for(let i=0;i<n;i++){const j=(i+1)%n;F.push([i,j,j+n,i+n])}return{V,F}}
+function pyramid(b,h){const n=b.length;const c=cen(b);const V=[...b.map(([x,z])=>[x,0,z]),[c[0],h,c[1]]];const F=[[...Array(n).keys()]];for(let i=0;i<n;i++)F.push([i,(i+1)%n,n]);return{V,F}}
+const pr3=v=>[v[0]+.42*v[2],-(v[1]+.32*v[2])];
+function solidParts({V,F},W=260,H=200,pad=24){
+  const C3=[0,1,2].map(k=>V.reduce((a,v)=>a+v[k],0)/V.length);
+  const Q=V.map(pr3);const xs=Q.map(p=>p[0]),ys=Q.map(p=>p[1]);const x0=Math.min(...xs),y0=Math.min(...ys);const s=Math.min((W-2*pad)/(Math.max(...xs)-x0),(H-2*pad)/(Math.max(...ys)-y0));const ox=(W-s*(Math.max(...xs)-x0))/2,oy=(H-s*(Math.max(...ys)-y0))/2;
+  const T=v=>{const p=pr3(v);return[ox+(p[0]-x0)*s,oy+(p[1]-y0)*s]};
+  const vis=F.map(fc=>{const a=V[fc[0]],b=V[fc[1]],c=V[fc[2]];const u=[0,1,2].map(k=>b[k]-a[k]),w=[0,1,2].map(k=>c[k]-a[k]);let n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const fc3=[0,1,2].map(k=>fc.reduce((t,i)=>t+V[i][k],0)/fc.length);const o=[0,1,2].map(k=>fc3[k]-C3[k]);if(n[0]*o[0]+n[1]*o[1]+n[2]*o[2]<0)n=n.map(x=>-x);return n[0]*.42+n[1]*.32-n[2]>1e-6});
+  const E=new Map();F.forEach((fc,i)=>fc.forEach((v,k)=>{const w=fc[(k+1)%fc.length];const key=Math.min(v,w)+'-'+Math.max(v,w);const e=E.get(key)||{a:v,b:w,vis:false};e.vis=e.vis||vis[i];E.set(key,e)}));
+  let g=F.map((fc,i)=>vis[i]?pg(fc.map(j=>T(V[j])),'fa'):'').join('');
+  const es=[...E.values()];g+=es.filter(e=>!e.vis).map(e=>ln(T(V[e.a]),T(V[e.b]),'hid')).join('')+es.filter(e=>e.vis).map(e=>ln(T(V[e.a]),T(V[e.b]),'ln')).join('');
+  return{g,T};
+}
+const SQ=[[-1,-1],[1,-1],[1,1],[-1,1]];
+const SOLIDS={
+  'kubus':{a:'een kubus',m:()=>prism(SQ,2),f:6,e:12,v:8,poly:1,prism:1},
+  'balk':{a:'een balk',m:()=>prism([[-1.7,-.85],[1.7,-.85],[1.7,.85],[-1.7,.85]],1.3),f:6,e:12,v:8,poly:1,prism:1},
+  'driezijdig prisma':{a:'een driezijdig prisma',m:()=>prism(ngon(3,1.3,.35),2.3),f:5,e:9,v:6,poly:1,prism:1,n:3},
+  'vijfzijdig prisma':{a:'een vijfzijdig prisma',m:()=>prism(ngon(5,1.25,.3),2),f:7,e:15,v:10,poly:1,prism:1,n:5},
+  'zeszijdig prisma':{a:'een zeszijdig prisma',m:()=>prism(ngon(6,1.2,.2),2),f:8,e:18,v:12,poly:1,prism:1,n:6},
+  'vierzijdige piramide':{a:'een vierzijdige piramide',m:()=>pyramid([[-1.2,-1.2],[1.2,-1.2],[1.2,1.2],[-1.2,1.2]],2.4),f:5,e:8,v:5,poly:1,prism:0},
+  'driezijdige piramide':{a:'een driezijdige piramide',m:()=>pyramid(ngon(3,1.4,.5),2.2),f:4,e:6,v:4,poly:1,prism:0},
+  'cilinder':{a:'een cilinder',poly:0,prism:0},
+  'kegel':{a:'een kegel',poly:0,prism:0},
+  'bol':{a:'een bol',poly:0,prism:0}
+};
+function curved(k,W=260,H=200){const cx=W/2;let s='';
+  if(k==='cilinder'){const rx=W*.25,ry=rx*.3,yt=H*.2,yb=H*.8;s+=`<path d="M${cx-rx},${yt} L${cx-rx},${yb} A${rx} ${ry} 0 0 0 ${cx+rx},${yb} L${cx+rx},${yt} Z" class="fa"/>`+`<ellipse cx="${cx}" cy="${yt}" rx="${rx}" ry="${ry}" class="sh"/>`+`<path d="M${cx-rx},${yb} A${rx} ${ry} 0 0 1 ${cx+rx},${yb}" class="hid"/><path d="M${cx-rx},${yb} A${rx} ${ry} 0 0 0 ${cx+rx},${yb}" class="ln"/>`+ln([cx-rx,yt],[cx-rx,yb])+ln([cx+rx,yt],[cx+rx,yb])}
+  if(k==='kegel'){const rx=W*.26,ry=rx*.3,yt=H*.1,yb=H*.8;s+=`<path d="M${cx},${yt} L${cx-rx},${yb} A${rx} ${ry} 0 0 0 ${cx+rx},${yb} Z" class="fa"/>`+`<path d="M${cx-rx},${yb} A${rx} ${ry} 0 0 1 ${cx+rx},${yb}" class="hid"/><path d="M${cx-rx},${yb} A${rx} ${ry} 0 0 0 ${cx+rx},${yb}" class="ln"/>`+ln([cx,yt],[cx-rx,yb])+ln([cx,yt],[cx+rx,yb])}
+  if(k==='bol'){const r=Math.min(W,H)*.38,cy=H/2;s+=`<circle cx="${cx}" cy="${cy}" r="${r}" class="sh" style="fill-opacity:.6"/>`+`<path d="M${cx-r},${cy} A${r} ${r*.28} 0 0 1 ${cx+r},${cy}" class="hid"/><path d="M${cx-r},${cy} A${r} ${r*.28} 0 0 0 ${cx+r},${cy}" class="ln thin"/>`}
+  return svg(W,H,s)}
+function drawSolid(k,W=260,H=200){if(!SOLIDS[k].m)return curved(k,W,H);return svg(W,H,solidParts(SOLIDS[k].m(),W,H).g)}
+
+/* ontvouwingen */
+function rollTo(o,d){if(d==='e')return{b:o.e,t:o.w,e:o.t,w:o.b,n:o.n,s:o.s};if(d==='w')return{b:o.w,t:o.e,w:o.t,e:o.b,n:o.n,s:o.s};if(d==='n')return{b:o.n,t:o.s,n:o.t,s:o.b,e:o.e,w:o.w};return{b:o.s,t:o.n,s:o.t,n:o.b,e:o.e,w:o.w}}
+function foldCube(cells){const key=(x,y)=>x+','+y;const idx=new Map(cells.map((c,i)=>[key(c[0],c[1]),i]));const face=Array(cells.length).fill(-1);face[0]=0;const q=[[0,{b:0,t:1,n:2,s:3,e:4,w:5}]];while(q.length){const [i,o]=q.shift();const [x,y]=cells[i];for(const [dx,dy,d] of [[1,0,'e'],[-1,0,'w'],[0,1,'n'],[0,-1,'s']]){const j=idx.get(key(x+dx,y+dy));if(j===undefined||face[j]!==-1)continue;const no=rollTo(o,d);face[j]=no.b;q.push([j,no])}}return face}
+const netOK=cells=>{const f=foldCube(cells);return !f.includes(-1)&&new Set(f).size===6};
+function randomNet(){for(;;){const cells=[[0,0]];const has=(x,y)=>cells.some(c=>c[0]===x&&c[1]===y);while(cells.length<6){const c=pick(cells);const [dx,dy]=pick([[1,0],[-1,0],[0,1],[0,-1]]);if(!has(c[0]+dx,c[1]+dy))cells.push([c[0]+dx,c[1]+dy])}const mx=Math.min(...cells.map(c=>c[0])),my=Math.min(...cells.map(c=>c[1]));const n=cells.map(c=>[c[0]-mx,c[1]-my]);const w=Math.max(...n.map(c=>c[0]))+1,h=Math.max(...n.map(c=>c[1]))+1;if(w<=6&&h<=4)return n}}
+const SIXROW=[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0]];
+function netSVG(cells,labels,colored=-1,c=40){const w=Math.max(...cells.map(q=>q[0]))+1,h=Math.max(...cells.map(q=>q[1]))+1;const W=w*c+20,H=h*c+20;let s='';cells.forEach((q,i)=>{s+=rect(10+q[0]*c,10+(h-1-q[1])*c,c,c,i===colored?'cellc':'cell');if(labels)s+=tx([10+q[0]*c+c/2,10+(h-1-q[1])*c+c/2],labels[i],'lb big')});return svg(W,H,s)}
+function sectorPath(cx,cy,r,a1,a2){const p1=[cx+r*Math.cos(a1*D),cy+r*Math.sin(a1*D)],p2=[cx+r*Math.cos(a2*D),cy+r*Math.sin(a2*D)];return `<path d="M${cx},${cy} L${P([p1])} A${r} ${r} 0 ${a2-a1>180?1:0} 1 ${P([p2])} Z" class="sh"/>`}
+function coneNet(kind){const W=170,H=170,r=20,sl=56,cx=85,cy=14;let s='';const al=360*r/sl;
+  if(kind==='ok'||kind==='small'){const a=kind==='ok'?al:al/3;s+=sectorPath(cx,cy,sl,90-a/2,90+a/2)}
+  if(kind==='tri'){const a=al/2;s+=pg([[cx,cy],[cx+sl*Math.cos((90-a)*D),cy+sl*Math.sin((90-a)*D)],[cx+sl*Math.cos((90+a)*D),cy+sl*Math.sin((90+a)*D)]])}
+  if(kind==='rect'){s+=rect(cx-40,cy+8,80,sl-8,'sh')}
+  s+=`<circle cx="${cx}" cy="${cy+sl+r}" r="${r}" class="sh"/>`;return svg(W,H,s)}
+function cylNet(kind){const W=200,H=150,d=26,cy=75;let L=d*Math.PI,d1=d,d2=d;if(kind==='short')L=d*1.2;if(kind==='big'){d1=d2=d*1.9}if(kind==='diff'){d2=d*.55}const x0=(W-L)/2;let s=rect(x0,cy-22,L,44,'sh');s+=`<circle cx="${W/2}" cy="${cy-22-d1/2}" r="${d1/2}" class="sh"/><circle cx="${W/2}" cy="${cy+22+d2/2}" r="${d2/2}" class="sh"/>`;return svg(W,H,s)}
+
+/* bouwwerken */
+function genBuild(){for(;;){const h=[0,1,2].map(()=>[0,1,2].map(()=>pick([0,1,1,2,2,3])));const sum=h.flat().reduce((a,b)=>a+b,0);if(sum>=6&&sum<=15&&h[0].some(v=>v))return h}}
+const vFront=h=>[0,1,2].map(c=>Math.max(...[0,1,2].map(r=>h[r][c])));
+const vRight=h=>[2,1,0].map(r=>Math.max(...h[r]));
+const vLeft=h=>[0,1,2].map(r=>Math.max(...h[r]));
+function isoSVG(h,W=230,H=200){const s=1;const corners=[];for(const x of[0,3])for(const y of[0,3])for(const z of[0,3])corners.push(pr3([x,y,z]));const xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1]);const x0=Math.min(...xs),y0=Math.min(...ys);const sc=Math.min((W-20)/(Math.max(...xs)-x0),(H-34)/(Math.max(...ys)-y0));const T=v=>{const p=pr3(v);return[10+(p[0]-x0)*sc,8+(p[1]-y0)*sc]};let g='';
+  for(let z=2;z>=0;z--)for(let y=0;y<3;y++)for(let x=0;x<3;x++){if(h[z][x]>y){g+=pg([[x,y,z],[x+1,y,z],[x+1,y+1,z],[x,y+1,z]].map(T),'c1')+pg([[x,y+1,z],[x+1,y+1,z],[x+1,y+1,z+1],[x,y+1,z+1]].map(T),'c2')+pg([[x+1,y,z],[x+1,y,z+1],[x+1,y+1,z+1],[x+1,y+1,z]].map(T),'c3')}}
+  g+=pl([T([0,0,0]),T([3,0,0])],'ln thin')+tx(add(T([1.5,0,0]),[0,16]),'voorkant','lb s m');return svg(W,H,g)}
+function planSVG(h,c=40){const W=3*c+20,H=3*c+44;let s='';for(let r=0;r<3;r++)for(let col=0;col<3;col++){const x=10+col*c,y=10+(2-r)*c;s+=rect(x,y,c,c,h[r][col]?'cell':'box');if(h[r][col])s+=tx([x+c/2,y+c/2],h[r][col],'lb big')}s+=tx([W/2,3*c+30],'voorkant','lb s m');return svg(W,H,s)}
+function viewSVG(cols,c=24){const W=cols.length*c+24,H=3*c+24;let s=ln([4,H-12],[W-4,H-12],'ln');cols.forEach((n,i)=>{for(let k=0;k<n;k++)s+=rect(12+i*c,H-12-(k+1)*c,c,c,'cell')});return svg(W,H,s)}
+function topSVG(h,c=24){const W=3*c+24,H=3*c+24;let s='';for(let r=0;r<3;r++)for(let col=0;col<3;col++)if(h[r][col])s+=rect(12+col*c,12+(2-r)*c,c,c,'cell');return svg(W,H,s)}
+
+/* venn & logica */
+function venn(la='A',lb='B'){return svg(320,200,`<rect x="6" y="6" width="308" height="188" rx="14" class="box"/><circle cx="120" cy="100" r="72" class="va"/><circle cx="200" cy="100" r="72" class="vb"/>`+tx([la.length>2?70:56,30],la,la.length>2?'lb':'lb big')+tx([lb.length>2?250:264,30],lb,lb.length>2?'lb':'lb big')+tx([86,100],'1','lb big')+tx([160,100],'2','lb big')+tx([234,100],'3','lb big')+tx([292,176],'4','lb big'))}
+const VREG=['1: alleen in A','2: in A én in B (de doorsnede)','3: alleen in B','4: in geen van beide'];
+const COLS={rood:'#e3263a',blauw:'#1f6fe0',geel:'#f5b800'};
+function shapeIcon(t,col,x,y,r=20){const st=`style="fill:${COLS[col]}" class="nf"`;if(t==='cirkel')return `<circle cx="${x}" cy="${y}" r="${r}" ${st}/>`;if(t==='vierkant')return `<rect x="${x-r*.85}" y="${y-r*.85}" width="${r*1.7}" height="${r*1.7}" ${st}/>`;return `<polygon points="${P([[x,y-r],[x+r*1.05,y+r*.8],[x-r*1.05,y+r*.8]])}" ${st}/>`}
+function shapesSVG(set){const W=set.length*56+16;return svg(W,70,set.map((s,i)=>shapeIcon(s.t,s.c,36+i*56,35)).join(''))}
+
+/* ========== haltes ========== */
+const LINES=[{n:1,name:'Vormen',c:'var(--l1)'},{n:2,name:'Ruimtefiguren',c:'var(--l2)'},{n:3,name:'Plaats en schaal',c:'var(--l3)'},{n:4,name:'Bewegen en vergelijken',c:'var(--l4)'},{n:5,name:'Logica en verzamelingen',c:'var(--l5)'}];
+const LSH=[[0,0],[2,0],[2,1],[1,1],[1,3],[0,3]];
+const QUADS=['parallellogram','rechthoek','ruit','vierkant'];
+function quadDiag(kind){const th=R(-25,25)*D;let phi=90*D,p1,p2,q1,q2;
+  if(kind==='parallellogram'){phi=R(55,70)*D;p1=p2=R(12,15)/10;q1=q2=R(6,9)/10}
+  else if(kind==='rechthoek'){phi=R(52,68)*D;p1=p2=q1=q2=1}
+  else if(kind==='ruit'){p1=p2=R(12,15)/10;q1=q2=R(6,8)/10}
+  else if(kind==='vierkant'){p1=p2=q1=q2=1}
+  else{p1=R(11,14)/10;p2=R(4,6)/10;q1=R(6,8)/10;q2=R(11,13)/10}
+  const u=[Math.cos(th),Math.sin(th)],w=[Math.cos(th+phi),Math.sin(th+phi)];
+  return{pts:[mul(u,p1),mul(w,q1),mul(u,-p2),mul(w,-q2)],eq1:p1===p2,eq2:q1===q2,all:p1===p2&&q1===q2&&p1===q1,perp:Math.abs(phi-90*D)<1e-9}}
+function quadSVG(kind,W=260,H=210,marks=true){const Q=quadDiag(kind);const T=fit([...Q.pts,[0,0]],W,H,22);const S=Q.pts.map(T),O=T([0,0]);let s=pg(S)+ln(S[0],S[2],'ln dg')+ln(S[1],S[3],'ln dg');if(marks){const n2=Q.all?1:2;if(Q.eq1)s+=ticks(S[0],O,1)+ticks(O,S[2],1);if(Q.eq2)s+=ticks(S[1],O,n2)+ticks(O,S[3],n2);if(Q.perp)s+=rmark(O,S[0],S[1],10)}return svg(W,H,s)}
+const SYMSHAPES=[
+  ['vierkant',[[0,0],[2,0],[2,2],[0,2]],4],['rechthoek',[[0,0],[3,0],[3,1.6],[0,1.6]],2],['ruit',[[0,0],[1.6,1],[0,2],[-1.6,1]],2],
+  ['gelijkzijdige driehoek',[[0,0],[2,0],[1,1.732]],3],['gelijkbenige driehoek',[[0,0],[2,0],[1,2.4]],1],['ongelijkbenige driehoek',[[0,0],[3,0],[.7,1.8]],0],
+  ['parallellogram',[[0,0],[2.4,0],[3.2,1.4],[.8,1.4]],0],['regelmatige vijfhoek',ngon(5,1,Math.PI/2),5],['regelmatige zeshoek',ngon(6,1,0),6],
+  ['gelijkbenig trapezium',[[0,0],[3,0],[2.2,1.4],[.8,1.4]],1],['vlieger',[[0,0],[1,1.1],[0,3],[-1,1.1]],1]];
+const PRAISE=['Juist!','Knap gedaan!','Prima!','Helemaal goed!','Super!','Goed gezien!'];
+
+const ST=[
+/* ---------- LIJN 1 ---------- */
+{id:'lijnen',line:1,name:'Lijnen',full:'Rechte, halfrechte en lijnstuk',goals:'2.4.GL6.1',
+learn:()=>({pic:svg(360,230,(()=>{let s='';[['rechte AB',0],['halfrechte [AB',1],['lijnstuk [AB]',2]].forEach(([t,k],i)=>{s+=nest(lineKind(k),10,8+i*72,340,96);s+=tx([14,20+i*72],t,'lb l')});return s})()),
+body:`<p>Op papier teken je altijd maar een stukje van een lijn. Het verschil zit in de <b>eindpunten</b>.</p><ul class="keys"><li><b>Rechte AB</b>: geen eindpunten. Ze loopt aan beide kanten oneindig door, ze is <b>onbegrensd</b>.</li><li><b>Halfrechte [AB</b>: één beginpunt, A. Aan die kant is ze <b>begrensd</b>, voorbij B loopt ze oneindig door.</li><li><b>Lijnstuk [AB]</b>: twee eindpunten. Aan beide kanten begrensd, dus je kan de <b>lengte</b> meten, bv. |AB| = 4 cm.</li></ul><p>Het haakje [ of ] staat bij een eindpunt. Geen haakje? Dan loopt de lijn daar oneindig verder.</p>`,
+tip:'Een halfrechte die je kort tekent, blijft toch oneindig lang. Van een rechte of een halfrechte kan je dus nooit de lengte meten.',
+ex:[['Kan je de lengte van de halfrechte [AB meten? Waarom (niet)?','Nee. Ze heeft maar één eindpunt (A) en loopt voorbij B oneindig door.'],['Een lichtstraal vertrekt uit een zaklamp en gaat rechtdoor. Rechte, halfrechte of lijnstuk?','Een halfrechte: een beginpunt (de zaklamp), maar geen eindpunt.'],['Hoeveel rechten kan je tekenen door twee punten A en B?','Juist één.']]}),
+gens:[
+()=>{const t=R(0,2);const N=['een rechte','een halfrechte','een lijnstuk'];return mc('Wat zie je op de tekening?',lineKind(t,'A','B',Math.random()<.5),N[t],N,['Er staan geen eindpunten: de lijn loopt aan beide kanten oneindig door. Een rechte.','Er is één beginpunt (A); voorbij B loopt de lijn oneindig door. Een halfrechte.','Er zijn twee eindpunten, A en B. Een lijnstuk.'][t])},
+()=>{const [a,b]=shuffle(['A','B','C','K','P','M']).slice(0,2);const t=R(0,2);const nt=[a+b,'['+a+b,'['+a+b+']'][t];const N=['een rechte','een halfrechte','een lijnstuk'];return mc(`Wat betekent de schrijfwijze <b>${nt}</b>?`,'',N[t],N,['Zonder haakjes: geen eindpunten. Een rechte.',`Eén haakje bij ${a}: ${a} is het beginpunt. Een halfrechte.`,'Haakjes aan beide kanten: twee eindpunten. Een lijnstuk.'][t])},
+()=>{const t=R(0,2);const N=['rechte','halfrechte','lijnstuk'];return jn(`Kan je de lengte van een <b>${N[t]}</b> meten met je lat?`,t===2,t===2?'Ja: een lijnstuk heeft twee eindpunten.':'Nee: een '+N[t]+' loopt oneindig door, ze heeft geen lengte.')},
+()=>{const t=R(0,2);const N=['een rechte','een halfrechte','een lijnstuk'];return mc(`Aan hoeveel kanten is ${N[t]} begrensd?`,'',['aan geen enkele kant','aan één kant','aan beide kanten'][t],['aan geen enkele kant','aan één kant','aan beide kanten'],['Een rechte heeft geen eindpunten.','Een halfrechte heeft alleen een beginpunt.','Een lijnstuk heeft twee eindpunten.'][t])},
+()=>{const [d,a,w]=pick([['de rand van een blad papier','een lijnstuk','Die rand heeft een begin en een einde.'],['een lichtstraal die uit een vuurtoren vertrekt en nooit stopt','een halfrechte','Ze heeft een beginpunt, maar geen eindpunt.'],['een gespannen snaar van een gitaar','een lijnstuk','Ze zit aan twee kanten vast.'],['een rechte lijn die je in gedachten aan beide kanten eindeloos verlengt','een rechte','Geen eindpunten: onbegrensd.'],['een laserstraal die je vanaf de aarde de ruimte in schiet','een halfrechte','Beginpunt op aarde, geen eindpunt.'],['de kant van je lat','een lijnstuk','Twee eindpunten, je kan de lengte meten.']]);return mc(`Waaraan doet <b>${d}</b> je het meest denken?`,'',a,['een rechte','een halfrechte','een lijnstuk'],w)},
+tfPool([['Een lijnstuk is aan beide kanten begrensd.',true],['Een halfrechte heeft twee eindpunten.',false,'Een halfrechte heeft maar één eindpunt: haar beginpunt.'],['Een rechte is onbegrensd.',true,'Ze loopt aan beide kanten oneindig door.'],['Door twee punten kan je juist één rechte tekenen.',true],['De halfrechten [AB en [BA zijn dezelfde.',false,'[AB begint in A en loopt voorbij B; [BA begint in B en loopt voorbij A.'],['Als je een rechte heel kort tekent, wordt ze een lijnstuk.',false,'Op papier teken je altijd een stukje, maar in gedachten loopt de rechte verder.']])]},
+
+{id:'driehoeken',line:1,name:'Driehoeken en veelhoeken',full:'Driehoeken en regelmatige veelhoeken',goals:'2.4.GL6.2 · GL6.11 · GL6.12 · GL6.13',
+learn:()=>{const c=[110,112],r=84;const H=ngon(6,r,0).map(p=>add(c,p));let s=`<circle cx="${c[0]}" cy="${c[1]}" r="${r}" class="ghost"/>`+pg(H)+H.map(p=>ln(c,p,'hid')).join('')+H.map(p=>dt(p,4)).join('')+dt(c,4)+tx(add(c,[0,-14]),'60°','lb s')+tx(add(H[0],[-26,0]),'120°','lb s')+tx([110,214],'regelmatige zeshoek','lb s');
+ const sm=(pts,x,y,t,ok)=>nest(polyPic(pts,90,70),x,y,90,70)+tx([x+45,y+80],t,'lb s')+tx([x+45,y+98],ok?'regelmatig':'onregelmatig',ok?'lb s':'lb s m');
+ s+=sm([[0,0],[2,0],[2,2],[0,2]],230,6,'vierkant',1)+sm([[0,0],[2,0],[3,1.73],[1,1.73]],320,6,'ruit',0)+sm([[0,0],[3,0],[3,1.4],[0,1.4]],230,116,'rechthoek',0)+sm([[0,0],[2,0],[1,1.73]],320,116,'gelijkzijdige △',1);
+ return{pic:svg(420,226,s),body:`<p>Driehoeken kan je op twee manieren sorteren.</p><ul class="keys"><li><b>Volgens de zijden:</b> gelijkzijdig (3 gelijke zijden), gelijkbenig (minstens 2 gelijke zijden) en <b>ongelijkbenig</b> (geen twee zijden even lang).</li><li><b>Volgens de hoeken:</b> scherphoekig, rechthoekig of stomphoekig. De drie hoeken zijn samen altijd 180°.</li><li>Een <b>regelmatige veelhoek</b> heeft alle zijden even lang <b>én</b> alle hoeken even groot: de gelijkzijdige driehoek, het vierkant, de regelmatige zeshoek. Lukt één van de twee niet, dan is hij <b>onregelmatig</b>.</li></ul><p><b>Een regelmatige zeshoek tekenen:</b> teken een cirkel, pas met dezelfde passeropening (de straal) zes keer af op de cirkel en verbind de punten. Je krijgt zes gelijkzijdige driehoeken. Elke zijde is dus even lang als de straal en elke hoek is 60° + 60° = 120°.</p>`,
+ tip:'Kijk niet alleen naar de zijden! Een ruit heeft vier gelijke zijden, maar niet vier gelijke hoeken. Een rechthoek heeft vier gelijke hoeken, maar niet vier gelijke zijden. Allebei onregelmatig.',
+ ex:[['Welke figuren zijn altijd regelmatig: gelijkzijdige driehoek, gelijkbenige driehoek, ruit, rechthoek, vierkant?','De gelijkzijdige driehoek en het vierkant.'],['Waarom is een ruit met hoeken van 60° en 120° geen regelmatige vierhoek?','De zijden zijn wel gelijk, maar de hoeken niet.'],['Een driehoek heeft zijden van 5 cm, 7 cm en 9 cm. Hoe heet hij?','Een ongelijkbenige driehoek: geen twee zijden zijn even lang.']]}},
+gens:[
+()=>{const t=R(0,2);let a,b,c;if(t===0){a=b=c=R(3,9)}else if(t===1){a=b=R(4,9);do{c=R(3,2*a-2)}while(c===a)}else{do{a=R(3,10);b=R(3,10);c=R(3,10)}while(a===b||b===c||a===c||a+b<=c+1||a+c<=b+1||b+c<=a+1)}const [x,y,z]=shuffle([a,b,c]);const N=['een gelijkzijdige driehoek','een gelijkbenige driehoek','een ongelijkbenige driehoek'];return mc(`De zijden zijn ${x} cm, ${y} cm en ${z} cm. Wat voor driehoek is dit, volgens de zijden?`,triSides(x,y,z,[x+' cm',y+' cm',z+' cm']),N[t],N,['Alle drie de zijden zijn even lang.','Twee zijden zijn even lang.','Geen twee zijden zijn even lang.'][t])},
+()=>{const t=R(0,2);let g;if(t===0){do{g=[R(45,85),R(45,85)];g.push(180-g[0]-g[1])}while(g[2]>=88||g[2]<40)}else if(t===1){const a=R(25,65);g=[90,a,90-a]}else{const o=R(100,140);const a=R(15,180-o-15);g=[o,a,180-o-a]}g=shuffle(g);const N=['een scherphoekige driehoek','een rechthoekige driehoek','een stomphoekige driehoek'];return mc(`De hoeken zijn ${g[0]}°, ${g[1]}° en ${g[2]}°. Wat voor driehoek is dit, volgens de hoeken?`,triAngles(...g),N[t],N,['Alle hoeken zijn kleiner dan 90°.','Er is een hoek van 90°.','Er is een hoek groter dan 90°.'][t])},
+()=>{const a=R(25,90),b=R(20,150-a);return num(`Twee hoeken van een driehoek zijn ${a}° en ${b}°. Hoe groot is de derde hoek?`,'',180-a-b,'°',`De drie hoeken zijn samen 180°: 180° − ${a}° − ${b}° = ${180-a-b}°.`)},
+()=>{const pool=[['een vierkant',[[0,0],[2,0],[2,2],[0,2]],1,'Alle zijden én alle hoeken zijn gelijk.'],['een gelijkzijdige driehoek',[[0,0],[2,0],[1,1.732]],1,'Drie gelijke zijden en drie hoeken van 60°.'],['een regelmatige vijfhoek',ngon(5,1,Math.PI/2),1,'Alle zijden en alle hoeken zijn gelijk.'],['een regelmatige zeshoek',ngon(6,1,0),1,'Alle zijden en alle hoeken (120°) zijn gelijk.'],['een regelmatige achthoek',ngon(8,1,Math.PI/8),1,'Alle zijden en alle hoeken zijn gelijk.'],['een ruit',[[0,0],[2,0],[3,1.732],[1,1.732]],0,'De zijden zijn gelijk, maar de hoeken niet (60° en 120°).'],['een rechthoek',[[0,0],[3,0],[3,1.5],[0,1.5]],0,'De hoeken zijn gelijk, maar de zijden niet.'],['een gelijkbenige driehoek',[[0,0],[2,0],[1,2.6]],0,'Niet alle zijden zijn even lang.'],['een vijfhoek',ngon(5,1,Math.PI/2).map((p,i)=>mul(p,[1,1.25,.8,1.15,.9][i])),0,'De zijden zijn niet allemaal even lang.']];const [n,pts,ok,w]=pick(pool);return mc(`Is deze figuur, ${n}, regelmatig of onregelmatig?`,polyPic(pts),ok?'regelmatig':'onregelmatig',['regelmatig','onregelmatig'],w)},
+()=>{const [n,k]=pick([['gelijkzijdige driehoek',3],['vierkant',4],['regelmatige vijfhoek',5],['regelmatige zeshoek',6],['regelmatige achthoek',8]]);const s=R(2,9);return num(`Een ${n} heeft zijden van ${s} cm. Hoe groot is de omtrek?`,'',k*s,'cm',`Alle ${k} zijden zijn even lang: ${k} × ${s} cm = ${k*s} cm.`)},
+()=>{const [q,r,w]=pick([['Een regelmatige veelhoek is een veelhoek …','met alle zijden even lang én alle hoeken even groot',['met alle zijden even lang','met alle hoeken even groot','met minstens één rechte hoek']],['Een gelijkbenige driehoek is een driehoek …','met minstens twee gelijke zijden',['met precies één rechte hoek','met drie verschillende zijden','met twee evenwijdige zijden']],['Een ongelijkbenige driehoek is een driehoek …','waarvan geen twee zijden even lang zijn',['met een stompe hoek','met twee gelijke zijden','met drie gelijke hoeken']],['Een gelijkzijdige driehoek is een driehoek …','met drie gelijke zijden',['met twee gelijke zijden','met een rechte hoek','met drie verschillende hoeken']]]);return mc(q+' Welke definitie is juist?','',r,w,'Een goede definitie laat precies de juiste figuren toe en geen andere.')},
+tfPool([['Een gelijkzijdige driehoek is ook gelijkbenig.',true,'Hij heeft zeker twee gelijke zijden (zelfs drie).'],['Een ruit is altijd een regelmatige veelhoek.',false,'Alleen een ruit met rechte hoeken (een vierkant) is regelmatig.'],['Een rechthoek heeft vier gelijke hoeken, dus is hij regelmatig.',false,'De zijden moeten ook allemaal even lang zijn.'],['In een ongelijkbenige driehoek zijn geen twee zijden even lang.',true],['Een driehoek kan twee rechte hoeken hebben.',false,'90° + 90° = 180°: voor de derde hoek blijft niets over.'],['Elke hoek van een regelmatige zeshoek is 120°.',true],['Een rechthoekige driehoek kan ook gelijkbenig zijn.',true,'Bv. een driehoek met hoeken van 90°, 45° en 45°.']])]},
+
+{id:'hoogte',line:1,name:'Basis en hoogte',full:'Basis, hoogte en schuine zijde',goals:'2.4.GL6.3',
+learn:()=>{let s='';{const A=[20,150],B=[130,170],C=[70,40];s+=pg([A,B,C]);s+=ln(A,B,'base');const F=(()=>{const d=sub(B,A),t=((C[0]-A[0])*d[0]+(C[1]-A[1])*d[1])/(d[0]**2+d[1]**2);return add(A,mul(d,t))})();s+=ln(C,F,'hgt')+rmark(F,B,C,10)+tx([70,186],'basis','lb s')+tx(add(mul(add(C,F),.5),[22,0]),'hoogte','lb s')}
+ {const A=[160,160],B=[230,160],C=[290,60];s+=ln([150,160],[300,160],'ln fade')+pg([A,B,C])+ln(A,B,'base')+ln(C,[290,160],'hgt')+ln(B,[290,160],'hid')+rmark([290,160],B,C,10)+tx([195,180],'basis','lb s')+tx([258,198],'hoogte valt buiten','lb s')}
+ {const A=[330,160],B=[440,160],C=[415,80],Dd=[355,80];s+=pg([A,B,C,Dd])+ln(A,B,'base')+ln(Dd,C,'base')+ln([385,80],[385,160],'hgt')+rmark([385,160],B,[385,80],9)+tx([385,180],'grote basis','lb s')+tx([385,64],'kleine basis','lb s')}
+ return{pic:svg(460,206,s),body:`<ul class="keys"><li>De <b>basis</b> is de zijde waarop je de hoogte tekent. Elke zijde kan basis zijn; ze hoeft niet onderaan te liggen.</li><li>De <b>hoogte</b> is de afstand van de basis tot het overstaande hoekpunt, <b>loodrecht</b> gemeten. Teken ze met je geodriehoek.</li><li>Bij een stomphoekige driehoek valt een hoogte soms <b>buiten</b> de driehoek. Verleng dan eerst de basis.</li><li>Een <b>trapezium</b> heeft twee basissen: de twee evenwijdige zijden, de grote en de kleine basis. De hoogte is de afstand ertussen.</li><li>De <b>schuine zijde</b> is in een rechthoekige driehoek de zijde tegenover de rechte hoek. Het is altijd de langste zijde.</li></ul>`,
+ tip:'De hoogte staat niet altijd verticaal. Draai je de driehoek, dan draait de hoogte mee. Een zijde die niet loodrecht op de basis staat, is géén hoogte.',
+ ex:[['Een driehoek heeft drie zijden. Hoeveel verschillende hoogtes kan je tekenen?','Drie: bij elke basis hoort een andere hoogte.'],['In een rechthoekige driehoek neem je een rechthoekszijde als basis. Wat is de hoogte?','De andere rechthoekszijde: die staat al loodrecht op de basis.'],['Je tekent de hoogte op een zijde van de stompe hoek. Wat doe je eerst?','Die zijde verlengen: de hoogte valt buiten de driehoek.']]}},
+gens:[
+()=>{let L=10,ax,ay,th,tV,ok=false;for(let k=0;k<80&&!ok;k++){ax=R(20,80)/10;ay=R(45,75)/10;th=R(25,55)*(Math.random()<.5?1:-1)*D;const A2=rot([ax,ay],th);tV=A2[0]/(L*Math.cos(th));const ts=[ax/L,.5,tV];ok=tV>-.15&&tV<1.15&&Math.abs(ts[0]-ts[1])>.17&&Math.abs(ts[0]-ts[2])>.17&&Math.abs(ts[1]-ts[2])>.17}
+ const B1=[0,0],B2=rot([L,0],th),A=rot([ax,ay],th),F=rot([ax,0],th),M=rot([L/2,0],th),V=rot([tV*L,0],th);const T=fit([B1,B2,A,V],340,250,36);const S=[B1,B2,A,F,M,V].map(T);
+ let s='';const lo=Math.min(0,tV),hi=Math.max(1,tV);if(lo<0||hi>1)s+=ln(T(rot([lo*L-.6,0],th)),T(rot([hi*L+.6,0],th)),'ln fade');s+=pg([S[0],S[1],S[2]])+ln(S[0],S[1],'base');const nums=shuffle([1,2,3]);const feet=[S[3],S[4],S[5]];feet.forEach((f,i)=>{s+=ln(S[2],f,'cand');const d=unit(sub(f,S[2]));s+=`<circle cx="${r1(f[0]+d[0]*17)}" cy="${r1(f[1]+d[1]*17)}" r="11" style="fill:var(--card);stroke:var(--l1);stroke-width:2"/>`+tx(add(f,mul(d,17)),nums[i],'lb s')});
+ return mc('Welk rood lijnstuk is de hoogte op de blauwe basis?',svg(340,250,s),'lijnstuk '+nums[0],['lijnstuk 1','lijnstuk 2','lijnstuk 3'],`De hoogte vertrekt in het overstaande hoekpunt en staat loodrecht op de basis. Lijnstuk ${nums[0]} maakt een rechte hoek met de blauwe zijde. Lijnstuk ${nums[2]} staat wel verticaal, maar niet loodrecht op de basis.`)},
+()=>{const p=R(3,8),q=R(3,8),th=R(0,359)*D;const pts=[[0,0],[p,0],[0,q]].map(v=>rot(v,th));const T=fit(pts,300,230,40);const S=pts.map(T),C=cen(S);const L=shuffle(['a','b','c','d','e','k','m','r']).slice(0,3);let s=pg(S)+rmark(S[0],S[1],S[2],13)+sideLbl(S[0],S[1],C,L[0])+sideLbl(S[0],S[2],C,L[1])+sideLbl(S[1],S[2],C,L[2]);return mc('Welke zijde is de schuine zijde?',svg(300,230,s),'zijde '+L[2],L.map(x=>'zijde '+x),`De schuine zijde ligt tegenover de rechte hoek. Dat is zijde ${L[2]}, de langste zijde.`)},
+()=>{const Lb=R(5,7),Ls=R(2,3),h=R(2,3),off=R(0,Lb-Ls);const th=R(0,359)*D;const pts=[[0,0],[Lb,0],[off+Ls,h],[off,h]].map(v=>rot(v,th));const T=fit(pts,300,230,40);const S=pts.map(T),C=cen(S);const L=shuffle(['a','b','c','d']);let s=pg(S)+sideLbl(S[0],S[1],C,L[0])+sideLbl(S[1],S[2],C,L[1])+sideLbl(S[2],S[3],C,L[2])+sideLbl(S[3],S[0],C,L[3]);const pair=(x,y)=>[x,y].sort().join(' en ');return mc('Welke twee zijden zijn de basissen van dit trapezium?',svg(300,230,s),pair(L[0],L[2]),[pair(L[1],L[3]),pair(L[0],L[1]),pair(L[2],L[3])],`De basissen zijn de twee evenwijdige zijden: ${pair(L[0],L[2])}. Ze hoeven niet horizontaal te liggen.`)},
+()=>{const o=R(110,135),a=R(15,28),b=180-o-a;const bsd=pick(['AB','BC']);const bb=Math.sin(b*D)/Math.sin(o*D);let pts=[[0,0],[1,0],[bb*Math.cos(a*D),bb*Math.sin(a*D)]];const th=R(-20,20)*D;pts=pts.map(p=>rot(p,th));const T=fit(pts,340,200,30);const S=pts.map(T);let s=pg(S)+(bsd==='AB'?ln(S[0],S[1],'base'):ln(S[1],S[2],'base'))+tx(add(S[2],[0,-16]),'stompe hoek','lb s');const inside=bsd==='AB';return mc('De blauwe zijde is de basis. Waar valt de hoogte op die basis?',svg(340,200,s),inside?'binnen de driehoek':'buiten de driehoek',['binnen de driehoek','buiten de driehoek'],inside?'De basis ligt tegenover de stompe hoek. De loodlijn vanuit de stompe hoek valt binnen de driehoek.':'De basis is een zijde van de stompe hoek. Verleng de basis: de hoogte vanuit het overstaande hoekpunt valt buiten de driehoek.')},
+()=>{const p=R(3,12);let q;do{q=R(3,12)}while(q===p);const pts=[[0,0],[p,0],[0,q]];const T=fit(pts,300,220,40);const S=pts.map(T),C=cen(S);const s=pg(S)+rmark(S[0],S[1],S[2],12)+sideLbl(S[0],S[1],C,p+' cm')+sideLbl(S[0],S[2],C,q+' cm');return num(`In deze rechthoekige driehoek neem je de zijde van ${p} cm als basis. Hoe lang is de hoogte op die basis?`,svg(300,220,s),q,'cm',`De andere rechthoekszijde (${q} cm) staat loodrecht op de basis. Zij is de hoogte.`)},
+tfPool([['De hoogte van een driehoek staat altijd verticaal.',false,'De hoogte staat loodrecht op de basis, en de basis kan schuin liggen.'],['De basis van een driehoek ligt altijd onderaan.',false,'Elke zijde kan basis zijn.'],['Een driehoek heeft drie hoogtes.',true,'Eén op elke zijde.'],['De schuine zijde is de langste zijde van een rechthoekige driehoek.',true],['De hoogte staat loodrecht op de basis.',true],['Bij een trapezium is de hoogte de afstand tussen de twee evenwijdige zijden.',true],['De schuine zijde ligt naast de rechte hoek.',false,'Ze ligt tegenover de rechte hoek.']])]},
+
+{id:'vierhoeken',line:1,name:'Vierhoeken en diagonalen',full:'Vierhoeken en hun diagonalen',goals:'2.4.GL6.8 · GL6.9 · GL6.10 · +L6.5',
+learn:()=>({pic:svg(440,370,QUADS.map((k,i)=>nest(quadSVG(k,200,150),(i%2)*220+10,Math.floor(i/2)*185,200,150)+tx([(i%2)*220+110,Math.floor(i/2)*185+162],k,'lb')).join('')),
+body:`<p>Een <b>diagonaal</b> verbindt twee hoekpunten die niet naast elkaar liggen. Een vierhoek heeft er twee. Met de diagonalen kan je vierhoeken herkennen én definiëren:</p><div class="tscroll"><table class="tbl"><tr><th>Vierhoek</th><th>De diagonalen …</th></tr><tr><td>parallellogram</td><td>delen elkaar middendoor</td></tr><tr><td>rechthoek</td><td>zijn even lang en delen elkaar middendoor</td></tr><tr><td>ruit</td><td>staan loodrecht op elkaar en delen elkaar middendoor</td></tr><tr><td>vierkant</td><td>zijn even lang, staan loodrecht op elkaar en delen elkaar middendoor</td></tr></table></div><p>Een <b>eigenschap</b> is waar voor álle figuren van een soort: alle rechthoeken hebben even lange diagonalen. Een <b>definitie</b> bepaalt precies welke figuren erbij horen en welke niet. Zo is een vierkant ook een rechthoek én een ruit, en zijn ze allemaal parallellogrammen.</p>`,
+tip:'Loodrechte diagonalen alleen maken nog geen ruit. Teken twee lijnstukken die loodrecht snijden, maar niet in hun midden: je krijgt een vierhoek die geen ruit is.',
+ex:[['“Een vierhoek waarvan de diagonalen even lang zijn, loodrecht op elkaar staan en elkaar middendoor delen, is een vierkant.” Klopt dat?','Ja. Teken het maar: je krijgt altijd een vierkant.'],['Is “een vierhoek met loodrechte diagonalen is een ruit” een goede definitie?','Nee. Als de diagonalen elkaar niet middendoor delen, is het geen ruit.'],['Is elk vierkant een ruit?','Ja: vier gelijke zijden, en de diagonalen staan loodrecht en delen elkaar middendoor.']]}),
+gens:[
+()=>{const k=pick([...QUADS,'geen']);const N=[...QUADS,'geen van deze'];const r=k==='geen'?'geen van deze':k;const W={parallellogram:'De diagonalen delen elkaar middendoor, meer niet.',rechthoek:'De diagonalen zijn even lang en delen elkaar middendoor, maar staan niet loodrecht.',ruit:'De diagonalen staan loodrecht en delen elkaar middendoor, maar zijn niet even lang.',vierkant:'De diagonalen zijn even lang, staan loodrecht en delen elkaar middendoor.',geen:'De diagonalen staan loodrecht, maar delen elkaar niet middendoor. Dan is het geen ruit en ook geen parallellogram.'};return mc('Kijk naar de diagonalen (de streepjes tonen gelijke stukken). Welke vierhoek is dit?',quadSVG(k),r,N,W[k])},
+()=>{const opts=[['delen elkaar middendoor, maar zijn niet even lang en staan niet loodrecht','parallellogram'],['zijn even lang en delen elkaar middendoor, maar staan niet loodrecht','rechthoek'],['staan loodrecht op elkaar en delen elkaar middendoor, maar zijn niet even lang','ruit'],['zijn even lang, staan loodrecht op elkaar en delen elkaar middendoor','vierkant'],['staan loodrecht op elkaar, maar delen elkaar niet middendoor','geen van deze']];const [d,a]=pick(opts);return mc(`De diagonalen van een vierhoek <b>${d}</b>. Welke vierhoek is het?`,'',a,[...QUADS,'geen van deze'],a==='geen van deze'?'Zonder dat de diagonalen elkaar middendoor delen, is het geen parallellogram, rechthoek, ruit of vierkant.':'Vergelijk met de tabel: zo zijn de diagonalen van een '+a+'.')},
+()=>{const D4=['ze delen elkaar middendoor','ze zijn even lang en delen elkaar middendoor','ze staan loodrecht op elkaar en delen elkaar middendoor','ze zijn even lang, staan loodrecht op elkaar en delen elkaar middendoor'];const i=R(0,3);return mc(`Welke eigenschap hebben de diagonalen van <b>elke ${QUADS[i]}</b>?`,'',D4[i],D4,'Precies deze eigenschap geldt voor alle '+['parallellogrammen','rechthoeken','ruiten','vierkanten'][i]+'.')},
+()=>{const [s,v,w]=pick([['Een ruit is een vierhoek met loodrechte diagonalen.',false,'Ook andere vierhoeken (bv. een vlieger) hebben loodrechte diagonalen. Ze moeten elkaar ook middendoor delen.'],['Een rechthoek is een vierhoek waarvan de diagonalen even lang zijn en elkaar middendoor delen.',true,'Precies de rechthoeken voldoen hieraan.'],['Een vierkant is een vierhoek met vier gelijke zijden.',false,'Dat geldt ook voor elke ruit. Je moet ook vier rechte hoeken eisen.'],['Een parallellogram is een vierhoek met twee paar evenwijdige zijden.',true,'Dat is precies de definitie.'],['Een rechthoek is een vierhoek met even lange diagonalen.',false,'Een gelijkbenig trapezium heeft ook even lange diagonalen.'],['Een vierkant is een ruit met vier rechte hoeken.',true,'Klopt.']]);return jn(`Is dit een goede definitie? <br>“${s}”`,v,w)},
+()=>{const n=R(3,8);const N={3:'driehoek',4:'vierhoek',5:'vijfhoek',6:'zeshoek',7:'zevenhoek',8:'achthoek'};const pts=ngon(n,1,Math.PI/2);return num(`Hoeveel diagonalen heeft een ${N[n]}?`,polyPic(pts,220,180),n*(n-3)/2,'',`Uit elk hoekpunt vertrekken ${n-3} diagonalen. ${n} × ${n-3} = ${n*(n-3)}, maar zo tel je elke diagonaal twee keer: ${n*(n-3)} : 2 = ${n*(n-3)/2}.`)},
+tfPool([['Elk vierkant is een rechthoek.',true,'Een vierkant heeft vier rechte hoeken.'],['Elke rechthoek is een vierkant.',false,'Een rechthoek heeft niet altijd vier gelijke zijden.'],['Elk vierkant is een ruit.',true],['Elke ruit is een parallellogram.',true,'Een ruit heeft twee paar evenwijdige zijden.'],['De diagonalen van elke rechthoek staan loodrecht op elkaar.',false,'Alleen bij een vierkant.'],['De diagonalen van elk parallellogram delen elkaar middendoor.',true],['Een eigenschap is waar voor alle figuren van die soort.',true]])]},
+
+/* ---------- LIJN 2 ---------- */
+{id:'ruimtefiguren',line:2,name:'Ruimtefiguren',full:'Ruimtefiguren en hun onderdelen',goals:'2.4.GL6.4 · GL6.5 · GL6.6',
+learn:()=>{const {g,T}=solidParts(SOLIDS.balk.m(),300,220,40);let s=g;const lab=(p,q,t)=>ln(T(p),q,'ln thin')+tx(add(q,[0,-10]),t,'lb s');s+=lab([1.7,1.3,-.85],[290,40],'hoekpunt')+lab([0,1.3,-.85],[110,24],'ribbe')+lab([0,.6,-.85],[40,200],'zijvlak')+tx(add(T([0,0,0]),[30,26]),'grondvlak (onder)','lb s m');return{pic:svg(330,226,s),
+body:`<ul class="keys"><li>Een <b>veelvlak</b> wordt helemaal begrensd door vlakke veelhoeken: kubus, balk, prisma, piramide.</li><li>Cilinder, kegel en bol hebben een <b>gebogen oppervlak</b>. Het zijn géén veelvlakken.</li><li><b>Zijvlak</b>: een vlakke veelhoek aan de buitenkant. <b>Ribbe</b>: het lijnstuk waar twee zijvlakken samenkomen. <b>Hoekpunt</b>: waar de ribben samenkomen.</li><li>Het <b>grondvlak</b> is het vlak waarop de figuur rechtop staat. Bij een piramide en een kegel ligt het tegenover de top. Bij een cilinder is het een cirkel.</li><li>Het <b>oppervlak</b> is de buitenkant. De <b>oppervlakte</b> is hoe groot die buitenkant is, in cm² of m².</li></ul><div class="tscroll"><table class="tbl"><tr><th>Figuur</th><th class="n">zijvlakken</th><th class="n">ribben</th><th class="n">hoekpunten</th></tr><tr><td>kubus, balk</td><td class="n">6</td><td class="n">12</td><td class="n">8</td></tr><tr><td>driezijdig prisma</td><td class="n">5</td><td class="n">9</td><td class="n">6</td></tr><tr><td>vierzijdige piramide</td><td class="n">5</td><td class="n">8</td><td class="n">5</td></tr></table></div>`,
+tip:'Alle kubussen zijn balken (met alle ribben even lang), maar niet alle balken zijn kubussen.',
+ex:[['Hoeveel zijvlakken, ribben en hoekpunten heeft een balk?','6 zijvlakken, 12 ribben en 8 hoekpunten.'],['Waarom is een cilinder geen veelvlak?','Hij heeft een gebogen oppervlak. Een veelvlak heeft alleen vlakke zijvlakken.'],['Welke ruimtefiguren hebben een gebogen oppervlak én een vlak grondvlak?','De cilinder en de kegel.']]}},
+gens:[
+()=>{const k=pick(Object.keys(SOLIDS).filter(x=>SOLIDS[x].poly));const [w,key]=pick([['zijvlakken','f'],['ribben','e'],['hoekpunten','v']]);const S=SOLIDS[k];return num(`Hoeveel <b>${w}</b> heeft ${S.a}?`,drawSolid(k),S[key],'',`${S.a[0].toUpperCase()+S.a.slice(1)} heeft ${S.f} zijvlakken, ${S.e} ribben en ${S.v} hoekpunten. Tel ook wat je niet ziet (de stippellijnen).`)},
+()=>{const k=pick(Object.keys(SOLIDS));const S=SOLIDS[k];return jn(`Is deze ruimtefiguur (${k}) een veelvlak?`,!!S.poly,S.poly?'Ja: ze wordt alleen begrensd door vlakke veelhoeken.':'Nee: ze heeft een gebogen oppervlak.',drawSolid(k))},
+()=>{const ks=Object.keys(SOLIDS);const k=pick(ks);return mc('Hoe heet deze ruimtefiguur?',drawSolid(k),k,shuffle(ks.filter(x=>x!==k)).slice(0,3),'Dit is '+SOLIDS[k].a+'.')},
+()=>{const [s,a]=pick([['De ___ van deze kubus is 54 cm².','oppervlakte'],['Je verft het hele ___ van de doos blauw.','oppervlak'],['Hoe groot is de ___ van de buitenkant van de balk?','oppervlakte'],['Een bol heeft een gebogen ___.','oppervlak']]);return mc(`Welk woord past? <br>“${s}”`,'',a,['oppervlak','oppervlakte'],'Het oppervlak is de buitenkant zelf; de oppervlakte is hoe groot die buitenkant is (in cm²).')},
+()=>{const [q,a,w]=pick([['Welke ruimtefiguren hebben een gebogen oppervlak én een vlak grondvlak?','cilinder en kegel',['bol en kegel','kubus en balk','alleen de bol']],['Welke ruimtefiguur heeft een gebogen oppervlak en géén enkel vlak?','bol',['kegel','cilinder','piramide']],['Welke ruimtefiguren zijn veelvlakken maar géén prisma?','piramides',['kubussen','balken','cilinders']],['Welke ruimtefiguur heeft juist één top en een cirkel als grondvlak?','kegel',['cilinder','piramide','bol']]]);return mc(q,'',a,w,'Denk aan de eigenschappen: vlak of gebogen, grondvlak, top.')},
+tfPool([['Alle kubussen zijn balken.',true,'Een kubus is een balk met alle ribben even lang.'],['Alle balken zijn kubussen.',false,'Een balk heeft niet altijd gelijke ribben.'],['Een cilinder is een veelvlak.',false,'Hij heeft een gebogen oppervlak.'],['Een piramide is een veelvlak.',true],['Een ribbe is de plaats waar twee zijvlakken samenkomen.',true],['Een kegel heeft geen grondvlak.',false,'Zijn grondvlak is een cirkel.'],['Een kubus heeft 12 ribben.',true]])]},
+
+{id:'prisma',line:2,name:'Prisma’s en draailichamen',full:'Prisma’s en omwentelingslichamen',goals:'2.4.+L6.1',
+learn:()=>{let s='';const panels=[['rechthoek',(x)=>rect(x,40,40,80,'sh'),'cilinder'],['rechthoekige driehoek',(x)=>pg([[x,40],[x,120],[x+50,120]]),'kegel'],['halve cirkel',(x)=>`<path d="M${x},40 A40 40 0 0 1 ${x},120 Z" class="sh"/>`,'bol']];panels.forEach(([n,f,k],i)=>{const x=20+i*150;s+=ln([x,26],[x,134],'axis')+f(x)+`<path d="M${x-14},140 q14 10 28 0" class="ln thin"/>`+tx([x+30,156],n,'lb s')+tx([x+30,176],'↓','lb')+nest(curved(k,90,80),x-15,186,90,80)+tx([x+30,278],k,'lb s')});return{pic:svg(450,290,s),
+body:`<ul class="keys"><li>Een <b>(recht) prisma</b> heeft een grondvlak en een bovenvlak die evenwijdig en <b>congruent</b> zijn (zelfde vorm en grootte). Ze worden verbonden door rechthoekige opstaande zijvlakken.</li><li>Je noemt een prisma naar zijn grondvlak: driezijdig, vierzijdig, zeszijdig prisma. Een balk en een kubus zijn vierzijdige prisma’s.</li><li>Een piramide is geen prisma: ze heeft een top, geen bovenvlak. Een cilinder ook niet: cirkels zijn geen veelhoeken.</li><li>Een <b>omwentelingslichaam</b> ontstaat als je een vlakke figuur rond een as laat draaien: rechthoek → cilinder, rechthoekige driehoek → kegel, halve cirkel → bol.</li></ul><p>Handig: een prisma met een n-hoek als grondvlak heeft n + 2 zijvlakken, 3 × n ribben en 2 × n hoekpunten.</p>`,
+tip:'Grondvlak en bovenvlak tellen ook mee als zijvlakken. Een driezijdig prisma heeft dus 3 + 2 = 5 zijvlakken.',
+ex:[['Welke zijn prisma’s: kubus, balk, driezijdig prisma, piramide, cilinder?','Kubus, balk en driezijdig prisma. Een piramide heeft geen bovenvlak, een cilinder heeft cirkels.'],['Je draait een rechthoekig kaartje op een satéstokje snel rond. Welke ruimtefiguur ‘zie’ je?','Een cilinder.']]}},
+gens:[
+()=>{const k=pick(Object.keys(SOLIDS));const S=SOLIDS[k];return jn(`Is deze ruimtefiguur (${k}) een prisma?`,!!S.prism,S.prism?'Ja: twee evenwijdige, congruente veelhoeken verbonden door rechthoeken.':(k.includes('piramide')?'Nee: een piramide heeft een top in plaats van een bovenvlak.':'Nee: een prisma heeft veelhoeken als grond- en bovenvlak en geen gebogen oppervlak.'),drawSolid(k))},
+()=>{const i=R(0,2);const N=['rechthoek','rechthoekige driehoek','halve cirkel'],K=['cilinder','kegel','bol'];let s=ln([110,14],[110,176],'axis');if(i===0)s+=rect(110,40,60,110,'sh');if(i===1)s+=pg([[110,30],[110,150],[190,150]]);if(i===2)s+=`<path d="M110,30 A65 65 0 0 1 110,160 Z" class="sh"/>`;s+=`<path d="M86,166 q24 16 48 0" class="ln"/>`+tx([110,190],'draai rond de as','lb s');return mc(`Je laat deze ${N[i]} rond de paarse as draaien. Welk omwentelingslichaam krijg je?`,svg(240,200,s),K[i],['cilinder','kegel','bol','piramide'],`Een ${N[i]} die rond de as draait, geeft een ${K[i]}.`)},
+()=>{const k=pick(['driezijdig prisma','balk','vijfzijdig prisma','zeszijdig prisma']);const a=k==='balk'?'vierzijdig prisma':k;return mc('Welk prisma is dit? Kijk naar het grondvlak.',drawSolid(k),a,['driezijdig prisma','vierzijdig prisma','vijfzijdig prisma','zeszijdig prisma'],`Het grondvlak heeft ${({driezijdig:3,vierzijdig:4,vijfzijdig:5,zeszijdig:6})[a.split(' ')[0]]} zijden.`)},
+()=>{const n=R(3,10);const N={3:'driehoek',4:'vierhoek',5:'vijfhoek',6:'zeshoek',7:'zevenhoek',8:'achthoek',9:'negenhoek',10:'tienhoek'};const [w,v,why]=pick([['zijvlakken',n+2,`${n} opstaande zijvlakken + grondvlak + bovenvlak = ${n+2}.`],['ribben',3*n,`${n} ribben onder, ${n} boven en ${n} opstaande: 3 × ${n} = ${3*n}.`],['hoekpunten',2*n,`${n} hoekpunten onder en ${n} boven: 2 × ${n} = ${2*n}.`]]);return num(`Een prisma heeft een ${N[n]} als grondvlak. Hoeveel <b>${w}</b> heeft het?`,'',v,'',why)},
+tfPool([['Een balk is een vierzijdig prisma.',true],['Een piramide is een prisma.',false,'Ze heeft geen bovenvlak, maar een top.'],['Bij een recht prisma zijn de opstaande zijvlakken rechthoeken.',true],['Grondvlak en bovenvlak van een prisma zijn congruent.',true],['Een cilinder is een prisma.',false,'Zijn grondvlak is een cirkel, geen veelhoek.'],['Een bol ontstaat als je een halve cirkel rond zijn middellijn draait.',true],['Een kegel ontstaat als je een rechthoek rond een zijde draait.',false,'Dat geeft een cilinder. Een kegel krijg je met een rechthoekige driehoek.']])]},
+
+{id:'ontvouwingen',line:2,name:'Ontvouwingen',full:'Ontvouwingen van kubus, balk, cilinder en kegel',goals:'2.4.GL6.7 · +L6.2 · +L6.3 · +L6.4',
+learn:()=>{const cross=[[1,0],[1,1],[0,2],[1,2],[2,2],[1,3]];return{pic:svg(460,200,nest(netSVG(cross,null,-1,36),0,10,170,170)+tx([80,192],'kubus','lb s')+nest(cylNet('ok'),150,20,170,130)+tx([235,192],'cilinder','lb s')+nest(coneNet('ok'),310,10,160,160)+tx([390,192],'kegel','lb s')),
+body:`<ul class="keys"><li>Een <b>ontvouwing</b> is een vlakke figuur die je tot een ruimtefiguur kan plooien.</li><li><b>Kubus:</b> zes vierkanten. Er bestaan 11 verschillende ontvouwingen. Vraag je af: overlappen er vlakken? Welke vlakken komen tegenover elkaar? In een rij van drie liggen het eerste en het derde vierkant tegenover elkaar.</li><li><b>Balk:</b> drie paar gelijke rechthoeken.</li><li><b>Cilinder:</b> twee cirkels en een rechthoek. De rechthoek is zo lang als de omtrek van de cirkel: diameter × 3,14.</li><li><b>Kegel:</b> een cirkel (het grondvlak) en een cirkelsector, een ‘taartpunt’ (de mantel). De gebogen rand is even lang als de omtrek van het grondvlak.</li></ul>`,
+tip:'Zes vierkanten op één rij geven géén kubus. En de mantel van een kegel is géén driehoek: die heeft geen gebogen rand.',
+ex:[['Een cilinder heeft een grondvlak met diameter 10 cm. Hoe lang is de rechthoek van de ontvouwing?','10 × 3,14 = 31,4 cm.'],['Knip een feesthoedje open langs de naad. Welke vorm krijgt de mantel?','Een cirkelsector: een taartpunt van een grotere cirkel.'],['Een balk is 5 cm lang, 3 cm breed en 2 cm hoog. Welke rechthoeken zitten in de ontvouwing?','2 van 5 × 3, 2 van 5 × 2 en 2 van 3 × 2.']]}},
+gens:[
+()=>{const want=Math.random()<.5;let c;if(!want&&Math.random()<.15)c=SIXROW;else{let k=0;do{c=randomNet();k++}while(netOK(c)!==want&&k<400)}const ok=netOK(c);return jn('Kan je deze figuur tot een kubus plooien?',ok,ok?'Ja: elk vierkant wordt een ander vlak van de kubus, niets overlapt.':'Nee: als je plooit, komen twee vierkanten op dezelfde plaats en blijft er een vlak open.',netSVG(c))},
+()=>{let c;do{c=randomNet()}while(!netOK(c));const f=foldCube(c);const L=shuffle(['A','B','C','D','E','F']);const ci=R(0,5);const oi=f.indexOf(f[ci]^1);const others=shuffle(L.filter((_,i)=>i!==ci&&i!==oi)).slice(0,3);return mc('Je plooit deze ontvouwing tot een kubus. Welk vlak ligt <b>tegenover</b> het oranje vlak?',netSVG(c,L,ci),'vlak '+L[oi],others.map(x=>'vlak '+x),`Vlak ${L[oi]} komt tegenover het oranje vlak ${L[ci]}. Tip: in een rij van drie liggen het eerste en het derde tegenover elkaar.`)},
+()=>{const useR=Math.random()<.5;const d=R(2,10)*(useR?2:1);const v=Math.round(d*3.14*100)/100;return num(useR?`Het grondvlak van een cilinder heeft een straal van ${d/2} cm. Hoe lang moet de rechthoek in de ontvouwing zijn? (Reken met 3,14.)`:`Het grondvlak van een cilinder heeft een diameter van ${d} cm. Hoe lang moet de rechthoek in de ontvouwing zijn? (Reken met 3,14.)`,cylNet('ok'),v,'cm',`De rechthoek is zo lang als de omtrek van de cirkel: ${useR?`diameter = 2 × ${d/2} = ${d} cm, dus `:''}${d} × 3,14 = ${fmt(v)} cm.`,.051)},
+()=>{const K=['ok','tri','small','rect'];return mc('Welke ontvouwing kan je tot een <b>kegel</b> plooien?','',coneNet('ok'),K.slice(1).map(coneNet),'De mantel van een kegel is een cirkelsector met een gebogen rand die precies rond het grondvlak past. Een driehoek of rechthoek heeft geen gebogen rand; een te kleine sector sluit niet.')},
+()=>{return mc('Welke ontvouwing kan je tot een <b>cilinder</b> plooien?','',cylNet('ok'),['short','big','diff'].map(cylNet),'Twee even grote cirkels en een rechthoek die zo lang is als de omtrek van de cirkel (ongeveer 3 keer de diameter).')},
+()=>{const l=R(4,8),b=R(3,l-1),h=R(1,b-1);const [x,y]=pick([[l,b],[l,h],[b,h]]);return num(`Een balk is ${l} cm lang, ${b} cm breed en ${h} cm hoog. Hoeveel rechthoeken van ${x} cm op ${y} cm zitten er in de ontvouwing?`,'',countRects(l,b,h,x,y),'',`Een balk heeft drie paar gelijke zijvlakken: 2 van ${l} op ${b}, 2 van ${l} op ${h} en 2 van ${b} op ${h}.`)},
+tfPool([['Zes vierkanten op één rij kan je tot een kubus plooien.',false,'Dan overlappen er vlakken en blijven twee kanten open.'],['Een kubus heeft 11 verschillende ontvouwingen.',true],['De mantel van een kegel is een driehoek.',false,'Het is een cirkelsector, een taartpunt.'],['De ontvouwing van een cilinder bestaat uit twee cirkels en een rechthoek.',true],['Een balk heeft drie paar gelijke zijvlakken.',true]])]},
+
+{id:'aanzichten',line:2,name:'Aanzichten',full:'Grondplan, aanzichten en bouwen',goals:'2.4.GL6.20 · +L6.7',
+learn:()=>{const h=[[2,1,0],[3,1,1],[1,0,0]];return{pic:svg(470,250,nest(isoSVG(h),0,10,230,200)+tx([110,232],'bouwwerk','lb s')+nest(planSVG(h,34),236,6,122,146)+tx([297,162],'grondplan','lb s')+nest(viewSVG(vFront(h),20),370,10,84,84)+tx([412,104],'vooraanzicht','lb s')+nest(viewSVG(vRight(h),20),370,128,84,84)+tx([412,222],'zijaanzicht rechts','lb s')),
+body:`<ul class="keys"><li>Een <b>grondplan</b> is een tekening van bovenaf. Het getal in elk vakje zegt hoeveel blokjes erop gestapeld staan.</li><li>Het <b>vooraanzicht</b> is wat je ziet als je recht van voren kijkt. Per kolom zie je het hoogste torentje.</li><li>Het <b>zijaanzicht</b> zie je van opzij (links of rechts), het <b>bovenaanzicht</b> van bovenaf.</li><li>Met een grondplan of aanzichten kan je een bouwwerk nabouwen. Omgekeerd teken je de aanzichten bij een perspectieftekening.</li></ul>`,
+tip:'Bij het zijaanzicht van rechts staat de voorkant rechts in je tekening. Draai in gedachten mee!',
+ex:[['Een grondplan heeft de getallen 3, 1, 2 en 2. Hoeveel blokjes zijn er?','3 + 1 + 2 + 2 = 8 blokjes.'],['Je ziet van voren drie torens: 1, 3 en 2 hoog. Kunnen er meer dan 6 blokjes zijn?','Ja: achter de torens kunnen nog blokjes staan die je van voren niet ziet.']]}},
+gens:[
+()=>{const h=genBuild();const s=h.flat().reduce((a,b)=>a+b,0);return num('Hoeveel blokjes heeft dit bouwwerk? Gebruik het grondplan.',svg(390,210,nest(isoSVG(h),0,5,230,200)+nest(planSVG(h,36),250,8,128,152)),s,'blokjes',`Tel de getallen van het grondplan op: ${h.flat().filter(v=>v).join(' + ')} = ${s}.`)},
+()=>{let h,F,ch;for(;;){h=genBuild();F=vFront(h);const cand=[F,vRight(h),vLeft(h),F.slice().reverse()];const keys=cand.map(c=>c.join());if(new Set(keys).size===4){ch=cand;break}}const pic=svg(390,210,nest(isoSVG(h),0,5,230,200)+nest(planSVG(h,36),250,8,128,152));return mc('Welke tekening is het <b>vooraanzicht</b>?',pic,viewSVG(ch[0]),ch.slice(1).map(c=>viewSVG(c)),'Kijk van voren: per kolom (links, midden, rechts) zie je het hoogste torentje: '+F.join(', ')+'.')},
+()=>{let h,ch;for(;;){h=genBuild();const cand=[vRight(h),vLeft(h),vFront(h),vFront(h).slice().reverse()];if(new Set(cand.map(c=>c.join())).size===4){ch=cand;break}}const pic=svg(390,210,nest(isoSVG(h),0,5,230,200)+nest(planSVG(h,36),250,8,128,152));return mc('Welke tekening is het <b>zijaanzicht van rechts</b>?',pic,viewSVG(ch[0]),ch.slice(1).map(c=>viewSVG(c)),'Van rechts zie je per rij het hoogste torentje. De achterste rij staat links in je tekening, de voorste rij rechts.')},
+()=>{let h,v;for(;;){h=genBuild();v={f:vFront(h).join(),r:vRight(h).join(),l:vLeft(h).join()};if(new Set(Object.values(v)).size===3)break}const k=pick(['f','r','l']);const cols=k==='f'?vFront(h):k==='r'?vRight(h):vLeft(h);const N={f:'vooraanzicht',r:'zijaanzicht van rechts',l:'zijaanzicht van links'};return mc('Welk aanzicht van dit bouwwerk is de oranje omlijnde tekening?',svg(470,210,nest(isoSVG(h),0,5,230,200)+nest(planSVG(h,36),236,8,128,152)+`<rect x="372" y="44" width="92" height="92" rx="10" style="fill:none;stroke:var(--l4);stroke-width:3"/>`+nest(viewSVG(cols),376,48,84,84)),N[k],['vooraanzicht','zijaanzicht van rechts','zijaanzicht van links','bovenaanzicht'],'Vergelijk de hoogtes van de torentjes met het grondplan. Het is het '+N[k]+'.')},
+tfPool([['Een grondplan is een bovenaanzicht met getallen.',true],['Het vooraanzicht toont per kolom het hoogste torentje.',true],['Vooraanzicht en zijaanzicht zijn altijd hetzelfde.',false],['Met alleen het vooraanzicht weet je altijd hoeveel blokjes er zijn.',false,'Achter de voorste torens kunnen blokjes verstopt staan.']])]},
+
+/* ---------- LIJN 3 ---------- */
+{id:'coordinaten',line:3,name:'Coördinaten',full:'Punten in een assenstelsel',goals:'2.4.GL6.14',
+learn:()=>{const G=coordGrid(7,30);let s=G.g+pl([G.T([0,0]),G.T([3,0]),G.T([3,5])],'route')+dt(G.T([3,5]),6,'ptc')+tx(add(G.T([3,5]),[18,-12]),'A(3, 5)','lb')+dt(G.T([5,3]),6,'pt')+tx(add(G.T([5,3]),[18,-12]),'B(5, 3)','lb')+tx(add(G.T([1.5,0]),[0,-12]),'3 rechts','lb s')+tx(add(G.T([3,2.5]),[-34,0]),'5 omhoog','lb s');return{pic:svg(G.W,G.H,s),
+body:`<ul class="keys"><li>Een <b>assenstelsel</b> heeft een horizontale <b>x-as</b> en een verticale <b>y-as</b>. Ze snijden in de oorsprong (0, 0).</li><li>Het punt A(3, 5) vind je zo: eerst 3 naar rechts (x), dan 5 omhoog (y).</li><li>Ezelsbruggetje: eerst door de gang, dan de trap op.</li><li>Een punt op de x-as heeft y = 0, een punt op de y-as heeft x = 0.</li></ul>`,
+tip:'(3, 5) en (5, 3) zijn verschillende punten! De volgorde is altijd: eerst x, dan y.',
+ex:[['Een punt ligt op de x-as. Wat weet je over zijn y-coördinaat?','Die is 0, bv. (4, 0).'],['A(1, 1), B(5, 1) en C(5, 4) zijn drie hoekpunten van een rechthoek. Wat is het vierde?','D(1, 4).']]}},
+gens:[
+()=>{let x,y;do{x=R(1,8);y=R(1,8)}while(x===y);const G=coordGrid(8,28);const L=pick(['A','B','K','P','Q']);const s=G.g+dt(G.T([x,y]),6,'ptc')+tx(add(G.T([x,y]),[14,-12]),L,'lb big');const c=(a,b)=>`(${a}, ${b})`;return mc(`Wat zijn de coördinaten van punt ${L}?`,svg(G.W,G.H,s),c(x,y),[c(y,x),c(x,Math.max(0,y-1)===y?y+1:y-1),c(x+1>8?x-1:x+1,y)],`Eerst ${x} naar rechts (x), dan ${y} omhoog (y): ${L}${c(x,y)}.`)},
+()=>{const x=R(0,8),y=R(0,8);const G=coordGrid(8,28);return clk(`Klik op het punt <b>(${x}, ${y})</b>.`,svg(G.W,G.H,G.g+hits(G)),[x,y],`Eerst ${x} naar rechts, dan ${y} omhoog.`)},
+()=>{const x=R(0,3),y=R(0,3),dx=R(2,8-x)-1,dy=R(2,8-y)-1,rx=1,uy=1;const G=coordGrid(8,28);const s=G.g+hits(G)+dt(G.T([x,y]),6,'pt')+tx(add(G.T([x,y]),[14,-12]),'S','lb big');return clk(`Je start in S(${x}, ${y}). Je gaat ${dx+rx} naar rechts en ${dy+uy} omhoog. Klik waar je uitkomt.`,svg(G.W,G.H,s),[x+dx+rx,y+dy+uy],`x: ${x} + ${dx+rx} = ${x+dx+rx}. y: ${y} + ${dy+uy} = ${y+dy+uy}. Je komt in (${x+dx+rx}, ${y+dy+uy}).`)},
+()=>{const x1=R(0,3),y1=R(0,3),x2=x1+R(2,4),y2=y1+R(2,4);const pts=[[x1,y1],[x2,y1],[x2,y2],[x1,y2]];const miss=R(0,3);const L=['A','B','C','D'];const G=coordGrid(8,28);let s=G.g;pts.forEach((p,i)=>{if(i!==miss)s+=dt(G.T(p),6,'ptc')+tx(add(G.T(p),[14,-12]),L[i],'lb')});const c=p=>`(${p[0]}, ${p[1]})`;const m=pts[miss];const given=pts.map((p,i)=>i===miss?null:L[i]+c(p)).filter(Boolean).join(', ');return mc(`${given} zijn hoekpunten van een rechthoek ABCD. Wat zijn de coördinaten van ${L[miss]}?`,svg(G.W,G.H,s),c(m),[c([m[1],m[0]]),c([m[0]+1,m[1]]),c([m[0],m[1]+1])],`${L[miss]} heeft dezelfde x als het punt erboven of eronder en dezelfde y als het punt ernaast: ${c(m)}.`)},
+()=>{const ax=pick(['x','y']);const v=R(2,8);const ok=ax==='x'?`(${v}, 0)`:`(0, ${v})`;return mc(`Een punt ligt op de <b>${ax}-as</b>. Welke coördinaten kan het hebben?`,'',ok,[ax==='x'?`(0, ${v})`:`(${v}, 0)`,`(${v}, ${v})`,`(1, ${v-1})`],ax==='x'?'Op de x-as is de y-coördinaat 0.':'Op de y-as is de x-coördinaat 0.')}]},
+
+{id:'kijklijnen',line:3,name:'Kijklijnen en kaarten',full:'Kijklijnen, plattegrond en oriëntatie',goals:'2.4.GL6.15 · GL6.16',
+learn:()=>{const P0=[160,226],h=[120,110,80,34];const c1=[h[0],h[1]+h[3]],c2=[h[0]+h[2],h[1]+h[3]];const ext=(c)=>add(P0,mul(unit(sub(c,P0)),260));let s=`<polygon points="${P([[h[0],h[1]],ext([h[0],h[1]+h[3]]),ext([h[0]+h[2],h[1]+h[3]]),[h[0]+h[2],h[1]]])}" style="fill:var(--l1);fill-opacity:.12"/>`+ln(P0,ext(c1),'hgt')+ln(P0,ext(c2),'hgt')+rect(h[0],h[1],h[2],h[3],'sh',4)+tx([160,127],'huis','lb s')+`<circle cx="150" cy="56" r="14" style="fill:#2aa36b" class="nf"/>`+tx([150,82],'boom (niet zichtbaar)','lb s')+`<circle cx="262" cy="70" r="12" style="fill:#f5b800" class="nf"/>`+tx([262,92],'bal (zichtbaar)','lb s')+dt(P0,9,'ptc')+tx([160,250],'jij','lb s')+tx([60,30],'dode hoek','lb s m');return{pic:svg(320,262,s),
+body:`<ul class="keys"><li>Een <b>kijklijn</b> is een rechte lijn van je oog naar wat je bekijkt.</li><li>Staat er iets in de weg, dan zie je niet wat erachter ligt: dat ligt in de <b>dode hoek</b>.</li><li>Van waar is een foto genomen? Kijk wat links, in het midden en rechts staat. Zoek de plek waarvan je die volgorde ziet.</li><li>Een <b>plattegrond</b> of kaart is een 2D-tekening van de echte 3D-wereld, van bovenaf. Draai de kaart zo dat ze klopt met wat je ziet: dan is ze <b>georiënteerd</b>. De noordpijl helpt je.</li></ul>`,
+tip:'Wie aan de andere kant staat, ziet alles in omgekeerde volgorde: wat voor jou links staat, staat voor die persoon rechts.',
+ex:[['Je staat achter een container. Zie je de fietsenstalling erachter?','Niet zolang je kijklijn door de container gaat. Stap opzij tot de kijklijn vrij is.'],['Op de kaart wijst de noordpijl naar rechts. Waar ligt dan het oosten?','Onderaan: het oosten ligt een kwartdraai in wijzerzin verder dan het noorden.']]}},
+gens:[
+()=>{let o;for(let k=0;k<500;k++){o=[0,1,2].map(()=>[R(100,200),R(100,200)]);const sep=(i)=>{const v=o.map(p=>p[i]).sort((a,b)=>a-b);return v[1]-v[0]>=26&&v[2]-v[1]>=26};if(sep(0)&&sep(1))break}
+ const names=['boom','huis','toren'];const top=(i,p)=>i===0?`<circle cx="${p[0]}" cy="${p[1]}" r="13" style="fill:#2aa36b" class="nf"/>`:i===1?rect(p[0]-14,p[1]-11,28,22,'sh',3)+ln([p[0]-14,p[1]],[p[0]+14,p[1]],'ln thin'):`<circle cx="${p[0]}" cy="${p[1]}" r="10" style="fill:#8a8fa0" class="nf"/>`;
+ const pos=[[150,22,'1'],[278,150,'2'],[150,278,'3'],[22,150,'4']];
+ let m=rect(52,52,196,196,'box',16);o.forEach((p,i)=>{m+=top(i,p)+tx([p[0],p[1]+24],names[i],'lb s')});pos.forEach(p=>{m+=`<circle cx="${p[0]}" cy="${p[1]}" r="15" style="fill:var(--l3)"/>`+`<text x="${p[0]}" y="${p[1]}" class="lb" style="fill:#fff;stroke:none">${p[2]}</text>`});
+ const order=d=>{const idx=[0,1,2];if(d===0)return idx.sort((a,b)=>o[b][0]-o[a][0]);if(d===1)return idx.sort((a,b)=>o[a][1]-o[b][1]);if(d===2)return idx.sort((a,b)=>o[a][0]-o[b][0]);return idx.sort((a,b)=>o[b][1]-o[a][1])};
+ const d=R(0,3);const ord=order(d);const side=(i,x)=>i===0?rect(x-4,70,8,30,'sh')+`<circle cx="${x}" cy="56" r="22" style="fill:#2aa36b" class="nf"/>`:i===1?rect(x-26,58,52,42,'sh')+pg([[x-32,60],[x,30],[x+32,60]],'im'):rect(x-10,20,20,80,'sh')+pg([[x+10,22],[x+30,28],[x+10,34]],'im');
+ let ph=`<rect x="2" y="2" width="296" height="116" rx="10" class="box"/>`+ln([10,100],[290,100],'ln thin');ord.forEach((i,k)=>ph+=side(i,60+k*90));
+ return mc('Links de plattegrond, rechts een foto. Vanaf welke plek (1, 2, 3 of 4) werd de foto genomen? De fotograaf kijkt naar het midden.',svg(620,300,m+nest(svg(300,120,ph),310,90,300,120)+tx([460,226],'foto','lb s m')),'plek '+pos[d][2],['plek 1','plek 2','plek 3','plek 4'],`Vanaf plek ${pos[d][2]} zie je van links naar rechts: ${ord.map(i=>names[i]).join(', ')}. Trek kijklijnen en draai in gedachten mee.`)},
+()=>{const P0=[160,250];let W,objs,hid;for(let k=0;k<300;k++){W=[R(105,145),R(118,140),R(60,80),26];const inW=p=>p[0]>W[0]&&p[0]<W[0]+W[2]&&p[1]>W[1]&&p[1]<W[1]+W[3];const blocked=p=>{for(let t=.05;t<.98;t+=.01){if(inW(add(P0,mul(sub(p,P0),t))))return true}return false};objs=[0,1,2].map(()=>[R(30,290),R(30,85)]);hid=objs.map(blocked);const far=objs.every((p,i)=>objs.every((q,j)=>i===j||len(sub(p,q))>48));if(far&&hid.filter(Boolean).length===1)break}
+ const N=['de bal','de fiets','de hond'],C=['#f5b800','#e3263a','#8b5a2b'];let s=rect(W[0],W[1],W[2],W[3],'sh',3)+tx([W[0]+W[2]/2,W[1]+W[3]/2],'muur','lb s');objs.forEach((p,i)=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="11" style="fill:${C[i]}" class="nf"/>`+tx([p[0],p[1]-20],N[i].slice(3),'lb s')});s+=dt(P0,9,'ptc')+tx([P0[0]+26,P0[1]],'Lien','lb s');const hi=hid.indexOf(true);
+ return mc('Lien staat bij de rode stip. Welk voorwerp kan ze <b>niet</b> zien?',svg(320,272,s),N[hi],N.filter((_,i)=>i!==hi),`Trek een kijklijn van Lien naar ${N[hi]}: die lijn gaat door de muur. De andere kijklijnen zijn vrij.`)},
+()=>{const nd=R(0,3);const sd=R(0,3);const dirs=[[0,-1],[1,0],[0,1],[-1,0]];const K=[160,120];const S=add(K,mul(dirs[sd],78));const comp=['noorden','oosten','zuiden','westen'];const ans=comp[(sd-nd+4)%4];const na=add([272,48],mul(dirs[nd],26));let s=rect(6,6,308,228,'box',14)+`<circle cx="272" cy="48" r="30" class="box"/>`+ln([272,48],na,'ln thick')+dt(na,5)+tx(add(na,mul(dirs[nd],12)),'N','lb s')+rect(K[0]-15,K[1]-15,30,30,'sh',4)+ln([K[0],K[1]-26],[K[0],K[1]-15],'ln')+ln([K[0]-5,K[1]-21],[K[0]+5,K[1]-21],'ln')+tx([K[0],K[1]+28],'kerk','lb s')+rect(S[0]-18,S[1]-12,36,24,'im',4)+tx([S[0],S[1]+28],'station','lb s');return mc('Bekijk de noordpijl. In welke richting ligt het station, gezien vanaf de kerk?',svg(320,240,s),'naar het '+ans,comp.map(c=>'naar het '+c),`Draai de kaart in gedachten tot de noordpijl naar boven wijst. Het station ligt dan naar het ${ans}.`)},
+tfPool([['Een kijklijn is altijd een rechte lijn.',true],['Wat achter een voorwerp op dezelfde kijklijn ligt, kan je niet zien.',true],['Hoe dichter je bij een muur staat, hoe meer je erachter ziet.',false,'Hoe dichter bij de muur, hoe groter de dode hoek.'],['Een plattegrond is een tekening van bovenaf.',true],['Een kaart is georiënteerd als ze klopt met de richtingen in het echt.',true]])]},
+
+{id:'schaal',line:3,name:'Kaart en schaal',full:'Schaal, lijnschaal en breukschaal',goals:'2.4.GL6.16 · GL6.17 · GL6.23',
+learn:()=>{let s=rect(0,0,420,190,'grass',14)+`<path d="M30,150 C110,140 120,70 200,80 S330,50 390,40" class="road"/>`+`<path d="M30,150 C110,140 120,70 200,80 S330,50 390,40" class="route" style="stroke-dasharray:8 6"/>`+dt([30,150],7,'ptc')+tx([30,172],'school','lb s')+dt([390,40],7,'ptc')+tx([390,62],'zwembad','lb s');const x0=40,u=60;for(let i=0;i<2;i++)s+=rect(x0+i*u,20,u,10,i?'box':'sh');s+=rect(x0,20,2*u,10,'nf')+tx([x0,44],'0','lb s')+tx([x0+u,44],'500 m','lb s')+tx([x0+2*u,44],'1 km','lb s')+tx([330,160],'1 : 50 000','lb big');return{pic:svg(420,190,s),
+body:`<ul class="keys"><li>De <b>schaal</b> zegt hoe de lengtes op de tekening zich verhouden tot de lengtes in het echt.</li><li><b>Breukschaal</b> 1 : 50 000 betekent: 1 cm op de kaart is 50 000 cm = 500 m in het echt.</li><li>Een <b>lijnschaal</b> is een meetlatje op de kaart: je ziet meteen hoeveel een stukje voorstelt.</li><li>Een <b>verhouding</b> vergelijkt twee hoeveelheden: 1 : 100 lees je als ‘1 staat tot 100’.</li></ul><p><b>Omrekenen:</b> cm → m: deel door 100. m → km: deel door 1 000. Dus 100 000 cm = 1 km.</p><p>Hoe groter het getal achter de dubbelepunt, hoe kleiner alles getekend is en hoe minder details je ziet. Bij 5 : 1 is de tekening 5 keer <b>groter</b> dan in het echt, bv. een tekening van een mier.</p>`,
+tip:'Reken eerst in dezelfde eenheid (cm) en zet pas op het einde om naar m of km.',
+ex:[['Op een kaart met schaal 1 : 50 000 meet je 6 cm. Hoe ver is dat echt?','6 × 50 000 = 300 000 cm = 3 000 m = 3 km.'],['Op een lijnschaal is 1 cm = 250 m. Wat is de breukschaal?','250 m = 25 000 cm, dus 1 : 25 000.']]}},
+gens:[
+()=>{const sc=pick([10000,20000,25000,50000,100000]);const cm=R(2,9);const m=cm*sc/100;const inKm=m>=1000&&Math.random()<.6;return num(`Op een kaart met schaal <b>1 : ${sc.toLocaleString('nl-BE')}</b> meet je ${cm} cm. Hoe ver is dat in het echt, in ${inKm?'km':'m'}?`,'',inKm?m/1000:m,inKm?'km':'m',`${cm} × ${sc.toLocaleString('nl-BE')} = ${(cm*sc).toLocaleString('nl-BE')} cm = ${m.toLocaleString('nl-BE')} m${inKm?' = '+fmt(m/1000)+' km':''}.`,.001)},
+()=>{const sc=pick([10000,20000,25000,50000,100000]);const cm=R(2,9);const m=cm*sc/100;return num(`Twee dorpen liggen in het echt ${m>=1000?fmt(m/1000)+' km':m+' m'} uit elkaar. Hoeveel cm is dat op een kaart met schaal 1 : ${sc.toLocaleString('nl-BE')}?`,'',cm,'cm',`${m>=1000?fmt(m/1000)+' km = ':''}${m.toLocaleString('nl-BE')} m = ${(m*100).toLocaleString('nl-BE')} cm. Deel door ${sc.toLocaleString('nl-BE')}: ${cm} cm.`)},
+()=>{const U=pick([[.25,'250 m'],[.5,'500 m'],[1,'1 km'],[2,'2 km']]);const n=R(3,9);const c=34;let x=30,y=170,path=[[x,y]],left=n;while(left>0){const st=Math.min(left,R(1,3));if(path.length%2){x+=st*c}else{y-=st*c}path.push([x,y]);left-=st}const W=Math.max(x+40,260),H=200;let s='';for(let i=0;i*c<W;i++)s+=ln([i*c+30-c*Math.floor(30/c),0],[i*c+30-c*Math.floor(30/c),H],'gl');for(let j=0;j*c<H;j++)s+=ln([0,170-j*c],[W,170-j*c],'gl');s+=pl(path,'route')+dt(path[0],6,'ptc')+dt(path[path.length-1],6,'ptc');s+=`<rect x="${W-2*c-14}" y="8" width="${2*c+10}" height="40" rx="6" style="fill:var(--card)"/>`+rect(W-2*c-10,14,c,9,'sh')+rect(W-c-10,14,c,9,'nf')+tx([W-2*c-10,34],'0','lb s')+tx([W-c-10,34],U[1],'lb s');return num('Het hokje is zo groot als een stuk van de lijnschaal. Hoe lang is de rode wandeling in het echt, in km?',svg(W,H,s),n*U[0],'km',`De wandeling is ${n} stukken lang. Elk stuk is ${U[1]}: ${n} × ${U[1]} = ${fmt(n*U[0])} km.`,.001)},
+()=>{const [t,sc]=pick([['100 m',10000],['250 m',25000],['500 m',50000],['1 km',100000],['2 km',200000]]);const f=n=>'1 : '+n.toLocaleString('nl-BE');return mc(`Op de lijnschaal stelt <b>1 cm</b> in het echt <b>${t}</b> voor. Wat is de breukschaal?`,'',f(sc),[f(sc/10),f(sc*10),f(sc/100)],`${t} = ${sc.toLocaleString('nl-BE')} cm. Dus ${f(sc)}.`)},
+()=>{const sc=pick([10,20,25,50,100]);const mcm=R(4,20);const real=mcm*sc/100;return num(`Een schaalmodel is gemaakt op schaal 1 : ${sc}. Het echte voorwerp is ${fmt(real)} m lang. Hoe lang is het model, in cm?`,'',mcm,'cm',`${fmt(real)} m = ${mcm*sc} cm. Deel door ${sc}: ${mcm*sc} : ${sc} = ${mcm} cm.`)},
+()=>{const [q,a,w]=pick([['Welke kaart toont de meeste details?','1 : 10 000',['1 : 50 000','1 : 250 000','1 : 1 000 000']],['Wat betekent schaal 5 : 1?','De tekening is 5 keer groter dan het echte voorwerp.',['De tekening is 5 keer kleiner dan het echte voorwerp.','1 cm op de tekening is 5 m in het echt.','Er staan 5 voorwerpen op de tekening.']],['Welke kaart past het best om een wandeling in je dorp te plannen?','1 : 10 000',['1 : 1 000 000','1 : 5 000 000','1 : 25 000 000']]]);return mc(q,'',a,w,'Hoe kleiner het getal achter de dubbelepunt, hoe groter alles getekend is en hoe meer details je ziet.')}]},
+
+{id:'vergroten',line:3,name:'Vergroten en verkleinen',full:'Vergroten en verkleinen met een vaste verhouding',goals:'2.4.GL6.22 · GL6.24 · GL6.28',
+learn:()=>{const G=grid(14,8,26);const H=[[0,0],[2,0],[2,1],[1,2],[0,1]];let s=G.g+pg(H.map(p=>G.T(add(p,[1,1]))))+pg(H.map(p=>G.T(add(mul(p,2),[6,1]))),'im')+pg(H.map(p=>G.T(add(mul(p,.5),[12,1]))),'sh')+tx(G.T([2,3.6]),'origineel','lb s')+tx(G.T([8,5.6]),'× 2','lb s')+tx(G.T([12.5,2.7]),'× ½','lb s');return{pic:svg(G.W,G.H,s),
+body:`<ul class="keys"><li>Bij een <b>vergroting</b> of <b>verkleining</b> met een vaste verhouding vermenigvuldig je <b>alle</b> lengtes met hetzelfde getal: de <b>factor</b>.</li><li>Factor groter dan 1: vergroting. Factor kleiner dan 1 (bv. ½): verkleining.</li><li>De <b>hoeken blijven even groot</b>: de vorm blijft, alleen de grootte verandert. Origineel en beeld zijn <b>gelijkvormig</b>.</li><li>Op ruitjespapier: tel de hokjes van elke zijde en vermenigvuldig met de factor.</li></ul>`,
+tip:'Bij elke zijde hetzelfde getal optellen is géén vergroting: dan verandert de vorm. En: bij factor 2 wordt de oppervlakte 4 keer zo groot!',
+ex:[['Een rechthoek van 4 cm op 6 cm wordt vergroot tot de kortste zijde 10 cm is. Hoe lang wordt de langste zijde?','De factor is 10 : 4 = 2,5. Dus 6 × 2,5 = 15 cm.'],['Een foto van 10 cm op 15 cm wordt verkleind met factor ½. Hoe groot wordt hij?','5 cm op 7,5 cm.']]}},
+gens:[
+()=>{const k=R(2,3);const H=[[0,0],[2,0],[2,1],[1,2],[0,1]];const G0=grid(5,5,24);const q=svg(G0.W,G0.H,G0.g+pg(H.map(p=>G0.T(add(p,[1,1]))))) ;const mk=f=>{const G=grid(9,9,15,8);return svg(G.W,G.H,G.g+pg(H.map(p=>G.T(add(f(p),[.5,.5]).map(v=>Math.round(v*2)/2))),'im'))};return mc(`Welke figuur is een vergroting van het huisje met <b>factor ${k}</b>?`,q,mk(p=>mul(p,k)),[mk(p=>[p[0]*k,p[1]]),mk(p=>[p[0],p[1]*k]),mk(p=>mul(p,k+1))],`Alle lengtes moeten ${k} keer zo groot worden, in de breedte én in de hoogte. Het huisje is 2 hokjes breed, dus het beeld is ${2*k} hokjes breed en ${2*k} hoog.`)},
+()=>{const o=R(2,6),k=R(2,5);const big=Math.random()<.5;return big?num(`Een lijnstuk van ${o} cm wordt na een vergroting ${o*k} cm. Wat is de vergrotingsfactor?`,'',k,'',`${o*k} : ${o} = ${k}. Alle lengtes worden ${k} keer zo groot.`):num(`Een lijnstuk van ${o*k} cm wordt na een verkleining ${o} cm. Hoeveel keer kleiner is het geworden?`,'',k,'keer',`${o*k} : ${o} = ${k}. De factor is 1/${k}.`)},
+()=>{const a=pick([2,4,6,8]);const k=pick([1.5,2,2.5,3]);let b;do{b=R(a+1,a+6)}while((b*k)%.5);return num(`Een rechthoek van ${a} cm op ${b} cm wordt vergroot. De kortste zijde wordt ${fmt(a*k)} cm. Hoe lang wordt de langste zijde?`,'',b*k,'cm',`De factor is ${fmt(a*k)} : ${a} = ${fmt(k)}. Dus ${b} × ${fmt(k)} = ${fmt(b*k)} cm.`,.001)},
+()=>{const [f,v]=pick([['× 3','vergroting'],['× 2','vergroting'],['× ½','verkleining'],['× ¼','verkleining'],['× 1,5','vergroting'],['× 0,5','verkleining']]);return mc(`Je vermenigvuldigt alle lengtes ${f}. Is dat een vergroting of een verkleining?`,'',v,['vergroting','verkleining'],v==='vergroting'?'De factor is groter dan 1: alles wordt groter.':'De factor is kleiner dan 1: alles wordt kleiner.')},
+tfPool([['Bij een vergroting blijven de hoeken even groot.',true],['Bij een vergroting tel je bij elke zijde hetzelfde getal op.',false,'Je vermenigvuldigt alle zijden met hetzelfde getal.'],['Een vergroting en het origineel zijn gelijkvormig.',true],['Een verkleining met factor ½ maakt alle zijden half zo lang.',true],['Bij een vergroting met factor 2 wordt de oppervlakte ook 2 keer zo groot.',false,'Lengte én breedte worden 2 keer zo groot: de oppervlakte wordt 2 × 2 = 4 keer zo groot.']])]},
+
+/* ---------- LIJN 4 ---------- */
+{id:'transformaties',line:4,name:'Transformaties',full:'Verschuiven, draaien, spiegelen, vergroten',goals:'2.4.GL6.18 · GL6.19',
+learn:()=>{const mini=(f,t)=>{const G=grid(9,7,13,6);return nest(svg(G.W,G.H,G.g+pg(LSH.map(p=>G.T(add(p,[1,1]))))+pg(f.map(p=>G.T(p)),'im')),0,0,G.W,G.H)+tx([G.W/2,G.H+14],t,'lb s')};const A=[mini(LSH.map(p=>add(p,[5,2])),'verschuiving'),mini(LSH.map(p=>add([p[1],-p[0]],[4,4])),'draaiing'),mini(LSH.map(p=>[9-p[0]-1,p[1]+1]),'spiegeling'),mini(LSH.map(p=>add(mul(p,1.5),[4.5,.5])),'vergroting')];return{pic:svg(270,262,A.map((a,i)=>`<g transform="translate(${(i%2)*138},${Math.floor(i/2)*120})">${a}</g>`).join('')),
+body:`<p><b>Transformatie</b> is de verzamelnaam voor bewerkingen die een figuur (het <b>origineel</b>) omzetten in een <b>beeld</b>.</p><div class="tscroll"><table class="tbl"><tr><th>Transformatie</th><th>Wat gebeurt er?</th><th>Vorm blijft</th><th>Grootte blijft</th></tr><tr><td>verschuiving</td><td>alles schuift even ver in dezelfde richting</td><td>ja</td><td>ja</td></tr><tr><td>draaiing</td><td>alles draait rond een draaipunt</td><td>ja</td><td>ja</td></tr><tr><td>spiegeling</td><td>alles klapt om een spiegelas</td><td>ja</td><td>ja</td></tr><tr><td>vergroting of verkleining</td><td>alle lengtes × dezelfde factor</td><td>ja</td><td>nee</td></tr><tr><td>projectie</td><td>een ruimtefiguur wordt een vlak aanzicht</td><td>nee</td><td>nee</td></tr></table></div>`,
+tip:'Na verschuiven, draaien en spiegelen is het beeld congruent met het origineel: je kan het er precies op leggen.',
+ex:[['Welke transformaties behouden de grootte?','Verschuiving, draaiing en spiegeling.'],['De schaduw van een doos op de grond: welke transformatie?','Een projectie.']]}},
+gens:[
+()=>{const G=grid(15,9,24);const y0=R(2,4);const O=LSH.map(p=>add(p,[1,y0]));const t=R(0,3);let I;if(t===0){const dx=R(8,10),dy=R(-1,1);I=O.map(p=>add(p,[dx,dy]))}if(t===1){const a=pick([1,2,3]);let r=LSH.map(p=>a===1?[p[1],-p[0]]:a===2?[-p[0],-p[1]]:[-p[1],p[0]]);const mx=Math.min(...r.map(p=>p[0])),my=Math.min(...r.map(p=>p[1]));I=r.map(p=>add(p,[10-mx,R(2,4)-my]))}if(t===2){const k=R(6,7);I=O.map(p=>[2*k-p[0],p[1]])}if(t===3){I=LSH.map(p=>add(mul(p,2),[9,1]))}const N=['verschuiving','draaiing','spiegeling','vergroting'];return mc('Blauw is het origineel, oranje het beeld. Welke transformatie zie je?',svg(G.W,G.H,G.g+pg(O.map(G.T))+pg(I.map(G.T),'im')),N[t],N,['De figuur is alleen verschoven: ze staat nog op dezelfde manier en is even groot.','De figuur is gedraaid: ze ‘ligt’ anders, maar is niet omgeklapt.','De figuur is omgeklapt: het is een spiegelbeeld.','De figuur heeft dezelfde vorm, maar alle zijden zijn 2 keer zo lang.'][t])},
+()=>{const [q,a]=pick([['Bij welke transformatie verandert de grootte van een figuur?','vergroting of verkleining'],['Welke transformatie maakt van een ruimtefiguur een vlakke tekening (een aanzicht)?','projectie'],['Je schuift een figuur 3 hokjes naar rechts. Welke transformatie is dat?','verschuiving'],['Je bekijkt je gezicht in de spiegel. Welke transformatie?','spiegeling'],['De wieken van een windmolen bewegen. Welke transformatie?','draaiing'],['Een foto afdrukken op postkaartformaat. Welke transformatie?','vergroting of verkleining'],['De schaduw van een doos op de grond. Welke transformatie?','projectie']]);return mc(q,'',a,['verschuiving','draaiing','spiegeling','vergroting of verkleining','projectie'],'Bekijk de tabel bij de uitleg.')},
+tfPool([['Na een verschuiving zijn origineel en beeld congruent.',true],['Na een spiegeling is het beeld even groot als het origineel.',true],['Bij een vergroting blijft de vorm dezelfde.',true],['Transformatie is een ander woord voor spiegeling.',false,'Transformatie is de verzamelnaam voor verschuiving, draaiing, spiegeling, vergroting/verkleining en projectie.'],['Na een draaiing is de vorm van de figuur veranderd.',false,'Vorm en grootte blijven bij een draaiing.'],['Een projectie maakt van een 3D-figuur een 2D-tekening.',true]])]},
+
+{id:'draaien',line:4,name:'Draaien',full:'Een draaiing tekenen op ruitjespapier',goals:'2.4.+L6.6',
+learn:()=>{const G=grid(10,8,28);const O=[4,4];const S=LSH.map(p=>add(p,[5,4]));const I=S.map(p=>{const v=sub(p,O);return add(O,[v[1],-v[0]])});let s=G.g+pg(S.map(G.T))+pg(I.map(G.T),'im')+dt(G.T(O),6,'ptc')+tx(add(G.T(O),[-14,-14]),'O','lb big')+`<path d="M${P([G.T([6.6,6.4])])} A80 80 0 0 1 ${P([G.T([7.4,2.6])])}" class="ln" marker-end="url(#ar)"/>`+`<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="pt"/></marker></defs>`+tx(G.T([8.6,5.2]),'kwartdraai','lb s')+tx(G.T([8.6,4.6]),'in wijzerzin','lb s');return{pic:svg(G.W,G.H,s),
+body:`<ul class="keys"><li>Voor een <b>draaiing</b> heb je nodig: een <b>draaipunt</b> O, een <b>hoek</b> en een <b>richting</b>.</li><li>Kwartdraai = 90°, halve draai = 180°. In <b>wijzerzin</b> = zoals de wijzers van een klok; <b>tegenwijzerzin</b> = andersom.</li><li>Werk punt per punt. Tel hoe je van O naar het punt gaat, bv. 3 rechts en 1 omhoog. Na een kwartdraai in wijzerzin wordt dat: 1 rechts en 3 omlaag.</li><li>Controle: elk punt blijft even ver van O. Met calqueerpapier kan je het nadraaien.</li></ul>`,
+tip:'Bij een kwartdraai in wijzerzin wordt ‘omhoog’ ‘rechts’ en ‘rechts’ ‘omlaag’. Verwar wijzerzin en tegenwijzerzin niet!',
+ex:[['Een punt ligt 2 hokjes boven O. Waar ligt het na een kwartdraai in wijzerzin?','2 hokjes rechts van O.'],['Hoeveel kwartdraaien in wijzerzin zijn samen één kwartdraai in tegenwijzerzin?','Drie.']]}},
+gens:[
+()=>{const O=[4,4];const off=[R(0,1),R(0,1)];const S=LSH.map(p=>add(p,add(O,off)));const f={cw:v=>[v[1],-v[0]],ccw:v=>[-v[1],v[0]],h:v=>[-v[0],-v[1]],m:v=>[-v[0],v[1]]};const im=k=>S.map(p=>add(O,f[k](sub(p,O))));const draw=k=>{const G=grid(8,8,17,6);return svg(G.W,G.H,G.g+pg(S.map(G.T),'ghost')+pg(im(k).map(G.T),'im')+dt(G.T(O),4.5,'ptc'))};const ask=pick(['cw','ccw','h']);const N={cw:'een kwartdraai in wijzerzin',ccw:'een kwartdraai in tegenwijzerzin',h:'een halve draai'};const G0=grid(8,8,22);return mc(`Welk beeld krijg je na <b>${N[ask]}</b> rond het rode punt O?`,svg(G0.W,G0.H,G0.g+pg(S.map(G0.T))+dt(G0.T(O),6,'ptc')+tx(add(G0.T(O),[-12,12]),'O','lb')),draw(ask),['cw','ccw','h','m'].filter(k=>k!==ask).map(draw),{cw:'Bij een kwartdraai in wijzerzin draait alles mee zoals de wijzers van een klok: wat boven O lag, ligt nu rechts.',ccw:'Bij een kwartdraai in tegenwijzerzin draait alles tegen de klok in: wat boven O lag, ligt nu links.',h:'Bij een halve draai komt alles aan de overkant van O: boven wordt onder, rechts wordt links.'}[ask]+' Het omgeklapte beeld is een spiegeling, geen draaiing.')},
+()=>{const G=grid(10,10,26);const O=[5,5];let v;do{v=[R(-4,4),R(-4,4)]}while((!v[0]&&!v[1])||v[0]===v[1]||v[0]===-v[1]);const k=pick(['cw','ccw','h']);const w=k==='cw'?[v[1],-v[0]]:k==='ccw'?[-v[1],v[0]]:[-v[0],-v[1]];const Pp=add(O,v),T=add(O,w);const N={cw:'een kwartdraai in wijzerzin',ccw:'een kwartdraai in tegenwijzerzin',h:'een halve draai'};const st=(u)=>`${Math.abs(u[0])} ${u[0]>=0?'rechts':'links'} en ${Math.abs(u[1])} ${u[1]>=0?'omhoog':'omlaag'}`;return clk(`Draai punt P <b>${N[k]}</b> rond O. Klik op het beeld van P.`,svg(G.W,G.H,G.g+hits(G)+dt(G.T(O),6,'ptc')+tx(add(G.T(O),[-12,-12]),'O','lb')+dt(G.T(Pp),6,'pt')+tx(add(G.T(Pp),[12,-12]),'P','lb')),T,`Van O naar P: ${st(v)}. Na ${N[k]}: ${st(w)}.`)},
+()=>{const [q,a,w,y]=pick([['Hoeveel graden is een kwartdraai?','90°',['45°','180°','360°'],'Een kwartdraai is een kwart van een volledige draai: 360° : 4 = 90°.'],['Hoeveel graden is een halve draai?','180°',['90°','270°','360°'],'360° : 2 = 180°.'],['Drie kwartdraaien in wijzerzin zijn samen hetzelfde als …','één kwartdraai in tegenwijzerzin',['één kwartdraai in wijzerzin','een halve draai','een volledige draai'],'3 × 90° = 270° in wijzerzin; nog 90° en je bent rond.'],['Twee kwartdraaien in tegenwijzerzin zijn samen …','een halve draai',['een kwartdraai in wijzerzin','een volledige draai','een spiegeling'],'2 × 90° = 180°.'],['Welk punt beweegt niet bij een draaiing?','het draaipunt',['het verste punt','het hoogste punt','geen enkel punt'],'Het draaipunt blijft op zijn plaats.']]);return mc(q,'',a,w,y)}]},
+
+{id:'spiegelen',line:4,name:'Spiegelen en symmetrie',full:'Spiegelen en symmetrieassen',goals:'2.4.GL6.21 · GL6.30 · GL6.31 · GL6.37',
+learn:()=>{const G=grid(12,8,26);const k=6;const Tr=[[2,1],[5,2],[3,6]];const I=Tr.map(p=>[2*k-p[0],p[1]]);let s=G.g+ln(G.T([k,0]),G.T([k,8]),'axis')+pg(Tr.map(G.T))+pg(I.map(G.T),'im');Tr.forEach((p,i)=>s+=ln(G.T(p),G.T(I[i]),'hid'));s+=tx(add(G.T([k,7.6]),[34,0]),'spiegelas','lb s');return{pic:svg(G.W,G.H,s),
+body:`<ul class="keys"><li>Bij een <b>spiegeling</b> om een spiegelas ligt elk punt en zijn beeld <b>even ver</b> van de as. De lijn ertussen staat <b>loodrecht</b> op de as.</li><li>Een figuur is <b>symmetrisch</b> als ze bij spiegelen om een as op zichzelf terechtkomt. Die as is een <b>symmetrieas</b>. Plooiproef: plooi langs de as en beide helften vallen precies op elkaar.</li><li>Een figuur zonder symmetrieas is <b>asymmetrisch</b>.</li></ul><div class="tscroll"><table class="tbl"><tr><th>Figuur</th><th class="n">symmetrieassen</th></tr><tr><td>vierkant</td><td class="n">4</td></tr><tr><td>rechthoek, ruit</td><td class="n">2</td></tr><tr><td>gelijkzijdige driehoek</td><td class="n">3</td></tr><tr><td>gelijkbenige driehoek, vlieger</td><td class="n">1</td></tr><tr><td>parallellogram, ongelijkbenige driehoek</td><td class="n">0</td></tr><tr><td>regelmatige n-hoek</td><td class="n">n</td></tr><tr><td>cirkel</td><td class="n">oneindig veel</td></tr></table></div>`,
+tip:'Een diagonaal van een rechthoek is géén symmetrieas: plooi je langs de diagonaal, dan vallen de hoeken niet op elkaar.',
+ex:[['Hoeveel symmetrieassen heeft een regelmatige vijfhoek?','5.'],['Welke hoofdletters zijn symmetrisch: F, A, R, H?','A en H.']]}},
+gens:[
+()=>{const [n,pts,k]=pick(SYMSHAPES);return num(`Hoeveel symmetrieassen heeft deze figuur (${n})?`,polyPic(pts,260,200),k,'',`Een ${n} heeft ${k} symmetrieas${k===1?'':'sen'}. Doe in gedachten de plooiproef.`)},
+()=>{const pool=[['rechthoek',[[0,0],[3,0],[3,1.6],[0,1.6]],[[1.5,-.4],[1.5,2]],1,'Links en rechts vallen precies op elkaar.'],['rechthoek',[[0,0],[3,0],[3,1.6],[0,1.6]],[[-.3,-.16],[3.3,1.76]],0,'Plooi je langs de diagonaal, dan vallen de hoeken niet op elkaar.'],['vierkant',[[0,0],[2,0],[2,2],[0,2]],[[-.3,-.3],[2.3,2.3]],1,'Bij een vierkant is de diagonaal wél een symmetrieas.'],['ruit',[[0,0],[1.6,1],[0,2],[-1.6,1]],[[-2,1],[2,1]],1,'De diagonalen van een ruit zijn symmetrieassen.'],['parallellogram',[[0,0],[2.4,0],[3.2,1.4],[.8,1.4]],[[1.6,-.4],[1.6,1.8]],0,'Een parallellogram heeft geen symmetrieas.'],['gelijkbenige driehoek',[[0,0],[2,0],[1,2.4]],[[1,-.4],[1,2.8]],1,'De hoogte op de basis is de symmetrieas.'],['ongelijkbenige driehoek',[[0,0],[3,0],[.7,1.8]],[[1.5,-.4],[1.5,2.2]],0,'Een ongelijkbenige driehoek heeft geen symmetrieas.'],['gelijkbenig trapezium',[[0,0],[3,0],[2.2,1.4],[.8,1.4]],[[1.5,-.4],[1.5,1.8]],1,'Links en rechts vallen op elkaar.'],['regelmatige zeshoek',ngon(6,1,0),[[-1.3,0],[1.3,0]],1,'Elke lijn door twee overstaande hoekpunten is een symmetrieas.']];const [n,pts,L,v,w]=pick(pool);const T=fit([...pts,...L],260,210,24);return jn(`Is de paarse stippellijn een symmetrieas van deze ${n}?`,!!v,w,svg(260,210,pg(pts.map(T))+ln(T(L[0]),T(L[1]),'axis')))},
+()=>{const G=grid(10,8,26);const vert=Math.random()<.5;let k,p,t;if(vert){k=R(3,7);do{p=[R(0,10),R(0,8)]}while(p[0]===k||2*k-p[0]<0||2*k-p[0]>10);t=[2*k-p[0],p[1]]}else{k=R(2,6);do{p=[R(0,10),R(0,8)]}while(p[1]===k||2*k-p[1]<0||2*k-p[1]>8);t=[p[0],2*k-p[1]]}const ax=vert?ln(G.T([k,0]),G.T([k,8]),'axis'):ln(G.T([0,k]),G.T([10,k]),'axis');const d=vert?Math.abs(p[0]-k):Math.abs(p[1]-k);return clk('Spiegel punt P om de paarse spiegelas. Klik op het beeld van P.',svg(G.W,G.H,G.g+ax+hits(G)+dt(G.T(p),6,'pt')+tx(add(G.T(p),[12,-12]),'P','lb')),t,`P ligt ${d} hokje${d===1?'':'s'} van de as. Het beeld ligt aan de andere kant, ook ${d} hokje${d===1?'':'s'} ver, recht tegenover P.`)},
+()=>{const sym=pick(['A','H','M','T','U','V','W','X','Y','O','I','E','B','C','D','K']);const asy=shuffle(['F','G','J','L','N','P','Q','R','S','Z']).slice(0,3);return mc('Welke hoofdletter heeft een symmetrieas?','',sym,asy,`De letter ${sym} kan je plooien zodat beide helften op elkaar vallen. ${asy.join(', ')} niet.`)},
+tfPool([['Een figuur is symmetrisch als ze bij spiegelen op zichzelf terechtkomt.',true],['Elke driehoek heeft minstens één symmetrieas.',false,'Een ongelijkbenige driehoek heeft er geen.'],['Een cirkel heeft oneindig veel symmetrieassen.',true],['Een punt en zijn spiegelbeeld liggen even ver van de spiegelas.',true],['Een parallellogram heeft twee symmetrieassen.',false,'Een parallellogram (dat geen rechthoek of ruit is) heeft er geen.'],['De lijn tussen een punt en zijn spiegelbeeld staat loodrecht op de spiegelas.',true]])]},
+
+{id:'congruent',line:4,name:'Congruent en gelijkvormig',full:'Congruente en gelijkvormige figuren',goals:'2.4.GL6.25 → GL6.29 · GL6.37',
+learn:()=>{const G=grid(16,7,24);const B=[[0,0],[3,0],[1,2]];let s=G.g+pg(B.map(p=>G.T(add(p,[1,1]))))+pg(B.map(p=>G.T(add([-p[1],p[0]],[7,1]))),'im')+pg(B.map(p=>G.T(add(mul(p,2),[9,1]))),'im')+tx(G.T([2.3,4]),'origineel','lb s')+tx(G.T([6,4]),'congruent','lb s')+tx(G.T([12,5.8]),'gelijkvormig','lb s');return{pic:svg(G.W,G.H,s),
+body:`<ul class="keys"><li><b>Congruent</b>: zelfde vorm én zelfde grootte. Na verschuiven, draaien of spiegelen kan je ze precies op elkaar leggen.</li><li><b>Gelijkvormig</b>: zelfde vorm, maar misschien een andere grootte. De hoeken zijn gelijk en alle zijden zijn met dezelfde factor vergroot of verkleind.</li><li>Congruente figuren zijn altijd gelijkvormig. Gelijkvormige figuren zijn niet altijd congruent.</li><li><b>Tekenen vanuit relaties</b>: teken je twee paar evenwijdige zijden, dan krijg je een parallellogram. Verbind je een punt op een symmetrieas met twee punten die elkaars spiegelbeeld zijn, dan krijg je een gelijkbenige driehoek.</li></ul>`,
+tip:'Een spiegelbeeld is ook congruent, ook al ‘kijkt’ het de andere kant op.',
+ex:[['Zijn alle vierkanten gelijkvormig?','Ja: alle hoeken zijn 90° en alle zijden zijn met dezelfde factor vergroot.'],['Zijn alle rechthoeken gelijkvormig?','Nee: een lange smalle rechthoek heeft een andere vorm dan een bijna vierkante.']]}},
+gens:[
+()=>{const G=grid(16,7,24);const B=pick([[[0,0],[3,0],[1,2]],[[0,0],[2,0],[3,2],[0,1]],[[0,0],[3,0],[3,1],[1,2]]]);const t=R(0,2);let I;if(t===0){const f=pick([p=>[-p[1],p[0]],p=>[-p[0],-p[1]],p=>[-p[0],p[1]],p=>[p[1],-p[0]]]);I=B.map(f)}if(t===1)I=B.map(p=>mul(p,2));if(t===2)I=pick([B.map(p=>[p[0]*2,p[1]]),B.map(p=>[p[0],p[1]*2])]);const mx=Math.min(...I.map(p=>p[0])),my=Math.min(...I.map(p=>p[1]));I=I.map(p=>add(p,[8-mx,1-my]));const N=['congruent','gelijkvormig, maar niet congruent','geen van beide'];return mc('Hoe zijn de blauwe en de oranje figuur met elkaar verbonden?',svg(G.W,G.H,G.g+pg(B.map(p=>G.T(add(p,[1,1]))))+pg(I.map(G.T),'im')),N[t],N,['Zelfde vorm en zelfde grootte: je kan de figuur draaien of omklappen tot ze precies past.','Alle zijden zijn 2 keer zo lang en de hoeken zijn gelijk: zelfde vorm, andere grootte.','Alleen de breedte of alleen de hoogte is veranderd: de vorm is anders.'][t])},
+()=>{const tri=pick([[3,4,5],[2,3,4],[4,5,6],[5,6,8],[3,5,7]]);const k=R(2,4);const i=pick([1,2]);return num(`Twee driehoeken zijn gelijkvormig. De zijden van de kleine zijn ${tri.join(' cm, ')} cm. De kortste zijde van de grote is ${tri[0]*k} cm. Hoe lang is de ${i===2?'langste':'middelste'} zijde van de grote?`,'',tri[i]*k,'cm',`De factor is ${tri[0]*k} : ${tri[0]} = ${k}. Dus ${tri[i]} × ${k} = ${tri[i]*k} cm.`)},
+()=>{const [q,a,w]=pick([['Je verbindt een punt op de symmetrieas met twee punten die elkaars spiegelbeeld zijn. Welke driehoek krijg je?','een gelijkbenige driehoek',['een ongelijkbenige driehoek','een rechthoekige driehoek','een stomphoekige driehoek']],['Je tekent een vierhoek met twee paar evenwijdige zijden. Wat krijg je zeker?','een parallellogram',['een vierkant','een trapezium met één paar evenwijdige zijden','een ruit']],['Je tekent twee lijnstukken die even lang zijn, loodrecht op elkaar staan en elkaar middendoor delen. Je verbindt de eindpunten. Wat krijg je?','een vierkant',['een ruit die geen vierkant is','een rechthoek die geen vierkant is','een parallellogram met schuine hoeken']],['Je tekent een rechthoek en een kopie die je een halve draai geeft. Hoe zijn ze verbonden?','congruent',['gelijkvormig, maar niet congruent','geen van beide','symmetrisch']]]);return mc(q,'',a,w,'Gebruik de meetkundige relatie: evenwijdig, loodrecht, congruent of symmetrisch.')},
+tfPool([['Congruente figuren zijn altijd gelijkvormig.',true],['Gelijkvormige figuren zijn altijd congruent.',false,'Ze kunnen een andere grootte hebben.'],['Een spiegelbeeld is congruent met het origineel.',true],['Alle vierkanten zijn gelijkvormig.',true],['Alle rechthoeken zijn gelijkvormig.',false,'Een lange smalle rechthoek heeft een andere vorm dan een bijna vierkante.'],['Na een verschuiving is het beeld congruent met het origineel.',true]])]},
+
+/* ---------- LIJN 5 ---------- */
+{id:'verzamelingen',line:5,name:'Verzamelingen',full:'Verzamelingen, doorsnede en classificeren',goals:'2.4.GL6.6 · GL6.11 · GL6.32 · GL6.36 · GL6.38',
+learn:()=>{const v=venn('ruiten','rechthoeken');const sm=(pts,x,y)=>{const T=fit(pts,46,40,4);return `<g transform="translate(${x-23},${y-20})">${pg(pts.map(T))}</g>`};return{pic:v.replace('</svg>',sm([[0,0],[2,0],[3,1.4],[1,1.4]],80,140)+sm([[0,0],[2,0],[2,2],[0,2]],160,140)+sm([[0,0],[3,0],[3,1.4],[0,1.4]],240,140)+tx([160,62],'vierkant','lb s')+'</svg>'),
+body:`<ul class="keys"><li>Een <b>verzameling</b> is een groep dingen met een gemeenschappelijk kenmerk. Je tekent ze in een venndiagram.</li><li>De <b>doorsnede</b> van A en B is het gemeenschappelijke gebied: de elementen die tot A <b>én</b> tot B behoren.</li><li>Sorteren met <b>en</b>: beide kenmerken. Met <b>of</b>: minstens één van de kenmerken. Met <b>niet</b>: dat kenmerk ontbreekt.</li><li>Je kan <b>classificeren</b> volgens meerdere criteria tegelijk. Vierhoeken met 4 gelijke zijden (ruiten) én 4 rechte hoeken (rechthoeken): in de doorsnede zitten de vierkanten.</li></ul>`,
+tip:'‘Of’ betekent in de wiskunde: minstens één van de twee, of allebei.',
+ex:[['A = veelvouden van 2, B = veelvouden van 3. Welke getallen tot 20 zitten in de doorsnede?','6, 12 en 18: de veelvouden van 6.'],['Welke ruimtefiguren hebben een gebogen oppervlak én een vlak grondvlak?','De cilinder en de kegel.']]}},
+gens:[
+()=>{const [a,b]=pick([[2,3],[2,5],[3,4],[3,5],[4,6],[2,7]]);const reg=R(0,3);let n;for(;;){n=R(1,40);const ia=n%a===0,ib=n%b===0;const r=ia&&ib?1:ia?0:ib?2:3;if(r===reg)break}return mc(`A = veelvouden van ${a}, B = veelvouden van ${b}. In welk gebied hoort het getal <b>${n}</b>?`,venn(),VREG[reg],VREG,`${n} is ${n%a?'geen':'een'} veelvoud van ${a} en ${n%b?'geen':'een'} veelvoud van ${b}.`)},
+()=>{const items=[['een vierkant',1],['een ruit die geen vierkant is',0],['een rechthoek die geen vierkant is',2],['een parallellogram met schuine hoeken',3],['een trapezium',3]];const [it,r]=pick(items);return mc(`A = vierhoeken met 4 gelijke zijden, B = vierhoeken met 4 rechte hoeken. Waar hoort <b>${it}</b>?`,venn(),VREG[r],VREG,['Vier gelijke zijden, maar geen vier rechte hoeken.','Vier gelijke zijden én vier rechte hoeken: de doorsnede.','Vier rechte hoeken, maar geen vier gelijke zijden.','Geen vier gelijke zijden en geen vier rechte hoeken.'][r])},
+()=>{const [it,r]=pick([['een bol',0],['een cilinder',1],['een kegel',1],['een kubus',2],['een piramide',2]]);return mc(`A = ruimtefiguren met een gebogen oppervlak, B = ruimtefiguren met minstens één vlak (plat) vlak. Waar hoort <b>${it}</b>?`,venn(),VREG[r],VREG,['Alleen gebogen, geen enkel plat vlak.','Gebogen oppervlak én platte vlakken: de doorsnede.','Alleen platte vlakken, niets gebogen.'][r])},
+()=>{const [q,a,w]=pick([['Welke vierhoeken hebben 4 gelijke zijden <b>en</b> 4 rechte hoeken?','alleen de vierkanten',['ruiten, rechthoeken en vierkanten','alleen de ruiten','alleen de rechthoeken']],['Welke vierhoeken hebben 4 gelijke zijden <b>of</b> 4 rechte hoeken?','ruiten, rechthoeken en vierkanten',['alleen de vierkanten','alleen de ruiten','parallellogrammen en trapezia']],['Welke vierhoeken hebben 4 gelijke zijden, maar <b>niet</b> 4 rechte hoeken?','ruiten die geen vierkant zijn',['vierkanten','rechthoeken die geen vierkant zijn','alle parallellogrammen']],['Welke driehoeken zijn gelijkbenig <b>en</b> rechthoekig?','driehoeken met hoeken van 90°, 45° en 45°',['alle gelijkzijdige driehoeken','driehoeken met een stompe hoek','geen enkele driehoek']]]);return mc(q,'',a,w,'‘En’: beide kenmerken samen. ‘Of’: minstens één. ‘Niet’: dat kenmerk ontbreekt.')},
+()=>{const [a,b]=pick([[2,3],[3,4],[4,6],[2,5],[3,5]]);const l=a*b/((x,y)=>{while(y){[x,y]=[y,x%y]}return x})(a,b);const good=l*R(1,Math.floor(40/l));const wr=[];while(wr.length<3){const n=R(2,40);if(!(n%a===0&&n%b===0)&&!wr.includes(n)&&(n%a===0||n%b===0||wr.length===2))wr.push(n)}return mc(`A = veelvouden van ${a}, B = veelvouden van ${b}. Welk getal zit in de <b>doorsnede</b>?`,venn(),String(good),wr.map(String),`${good} is een veelvoud van ${a} én van ${b}. In de doorsnede zitten de veelvouden van ${l}.`)},
+tfPool([['De doorsnede bevat de elementen die in A én in B zitten.',true],['De doorsnede bevat alle elementen van A en alle elementen van B.',false,'Alleen de elementen die in allebei zitten.'],['Een vierkant hoort bij de doorsnede van de ruiten en de rechthoeken.',true],['Een getal kan tegelijk een veelvoud van 2 en van 3 zijn.',true,'Bv. 6, 12, 18 …']])]},
+
+{id:'logica',line:5,name:'Logische taal',full:'Alle, geen, juist één, ten minste, ten hoogste, als … dan',goals:'2.4.GL6.33 · GL6.34 · GL6.35',
+learn:()=>{const set=[{t:'driehoek',c:'rood'},{t:'cirkel',c:'blauw'},{t:'vierkant',c:'geel'},{t:'driehoek',c:'blauw'},{t:'cirkel',c:'blauw'},{t:'vierkant',c:'rood'}];return{pic:shapesSVG(set),
+body:`<div class="tscroll"><table class="tbl"><tr><th>Woord</th><th>Betekenis</th></tr><tr><td>alle</td><td>elk element, zonder uitzondering</td></tr><tr><td>niet alle</td><td>minstens één element niet</td></tr><tr><td>geen (enkel)</td><td>nul elementen</td></tr><tr><td>juist één</td><td>precies één, niet meer en niet minder</td></tr><tr><td>ten minste 2</td><td>2 of meer</td></tr><tr><td>ten hoogste 2</td><td>2 of minder (ook 0 mag)</td></tr><tr><td>als … dan …</td><td>telkens als het eerste waar is, is ook het tweede waar</td></tr></table></div><p>Om te tonen dat een uitspraak met ‘alle’ niet waar is, volstaat één <b>tegenvoorbeeld</b>.</p>`,
+tip:'“Als het een vierkant is, dan is het een rechthoek” is waar. Omgedraaid, “als het een rechthoek is, dan is het een vierkant”, is niet waar!',
+ex:[['Kijk naar de figuren. “Alle cirkels zijn blauw.” Waar?','Waar: beide cirkels zijn blauw.'],['“Juist één vierkant is rood.” Waar?','Waar: één vierkant is rood, het andere geel.'],['“Geen enkele driehoek is blauw.” Waar?','Niet waar: er is een blauwe driehoek.'],['“Ten hoogste één figuur is geel.” Waar?','Waar: er is precies één gele figuur.']]}},
+gens:[
+()=>{const T=['driehoek','vierkant','cirkel'],C=['rood','blauw','geel'];const PL={driehoek:'driehoeken',vierkant:'vierkanten',cirkel:'cirkels'};const set=Array.from({length:7},()=>({t:pick(T),c:pick(C)}));const t=pick([...new Set(set.map(s=>s.t))]);const c=pick(C);const S=set.filter(s=>s.t===t),n=S.length,k=S.filter(s=>s.c===c).length;const het=t==='vierkant';const q=pick(['alle','niet','geen','een','min','max']);let st,v;
+ if(q==='alle'){st=`Alle ${PL[t]} zijn ${c}.`;v=k===n}else if(q==='niet'){st=`Niet alle ${PL[t]} zijn ${c}.`;v=k<n}else if(q==='geen'){st=`Geen ${het?'enkel':'enkele'} ${t} is ${c}.`;v=k===0}else if(q==='een'){st=`Juist één ${t} is ${c}.`;v=k===1}else if(q==='min'){const m=R(2,3);st=`Ten minste ${m} ${PL[t]} zijn ${c}.`;v=k>=m}else{const m=R(1,2);st=m===1?`Ten hoogste één ${t} is ${c}.`:`Ten hoogste ${m} ${PL[t]} zijn ${c}.`;v=k<=m}
+ return tf(st,v,`Er ${n===1?'is':'zijn'} ${n} ${n===1?t:PL[t]}, waarvan ${k} ${c}.`,shapesSVG(set))},
+()=>{const [s,v,w]=pick([['Als een figuur een vierkant is, dan is het een rechthoek.',true,'Elk vierkant heeft vier rechte hoeken.'],['Als een figuur een rechthoek is, dan is het een vierkant.',false,'Een rechthoek heeft niet altijd vier gelijke zijden.'],['Als een getal deelbaar is door 4, dan is het even.',true,'4, 8, 12 … zijn allemaal even.'],['Als een getal even is, dan is het deelbaar door 4.',false,'Tegenvoorbeeld: 6.'],['Als een driehoek gelijkzijdig is, dan is hij ook gelijkbenig.',true],['Als een ruimtefiguur een gebogen oppervlak heeft, dan is het een bol.',false,'Tegenvoorbeeld: een cilinder.'],['Als een vierhoek een ruit is, dan staan de diagonalen loodrecht op elkaar.',true]]);return tf(s,v,w)},
+()=>{const [q,a,w]=pick([['‘Ten minste 3’ betekent …','3 of meer',['3 of minder','precies 3','minder dan 3']],['‘Ten hoogste 3’ betekent …','3 of minder',['3 of meer','precies 3','meer dan 3']],['‘Juist één’ betekent …','precies 1, niet meer en niet minder',['minstens 1','hoogstens 1','geen enkele']],['‘Niet alle’ betekent …','minstens één niet',['geen enkele','allemaal niet','juist één niet']],['‘Geen enkele’ betekent …','nul',['één','minstens één','sommige']]]);return mc(q,'',a,w,'Zie de tabel bij de uitleg.')},
+()=>{const [c,good,bad,w]=pick([['Alle veelvouden van 3 zijn oneven.',()=>6*R(1,6),()=>3*(2*R(0,6)+1),'een even veelvoud van 3'],['Alle even getallen zijn deelbaar door 4.',()=>4*R(0,8)+2,()=>4*R(1,9),'een even getal dat niet deelbaar is door 4'],['Geen enkel veelvoud van 5 is even.',()=>10*R(1,4),()=>5*(2*R(0,4)+1),'een even veelvoud van 5']]);const g=good();const ws=new Set();while(ws.size<3)ws.add(bad());return mc(`Welk getal is een <b>tegenvoorbeeld</b> voor de uitspraak “${c}”?`,'',String(g),[...ws].map(String),`${g} is ${w}. Eén tegenvoorbeeld volstaat om te tonen dat de uitspraak niet waar is.`)}]}
+];
+/* hulpfunctie voor de balk-vraag */
+function countRects(l,b,h,x,y){const faces=[[l,b],[l,b],[l,h],[l,h],[b,h],[b,h]];return faces.filter(f=>(f[0]===x&&f[1]===y)||(f[0]===y&&f[1]===x)).length}
+ST.forEach((s,i)=>s.no=i+1);
+const byId=Object.fromEntries(ST.map(s=>[s.id,s]));
+
+/* ========== toestand ========== */
+const KEY='meetkunde-express-v1';
+let prog={};
+try{prog=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){prog={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
+let quiz=null;
+const app=$('#app');
+const QN=8;
+function totals(){const t=ST.reduce((a,s)=>a+(prog[s.id]||0),0);$('#tot').textContent=t;$('#totof').textContent='van '+ST.length*3;$('#meter').style.width=(100*t/(ST.length*3))+'%'}
+
+/* ========== kaart ========== */
+function renderMap(){quiz=null;document.title='Meetkunde Express';
+ app.innerHTML=`<section class="band"><div class="wrap"><div class="map">${LINES.map(L=>{const ss=ST.filter(s=>s.line===L.n);const got=ss.reduce((a,s)=>a+(prog[s.id]||0),0);return `<section class="mline" style="--lc:${L.c};--n:${ss.length}"><div class="lname"><span class="badge">${L.n}</span><h2>${L.name}</h2><span class="cnt">${got} / ${ss.length*3} sterren</span></div><ol class="track">${ss.map(s=>`<li><a class="stop${prog[s.id]===3?' full':''}" href="#${s.id}"><span class="dotc">${s.no}</span><span class="sname">${s.name}</span>${stars(prog[s.id]||0)}</a></li>`).join('')}</ol></section>`}).join('')}</div>
+ <div class="mixrow"><a class="btn" href="#eindrit">Eindrit: 10 vragen door elkaar</a>${prog.mix!=null?`<span class="note">Beste eindrit: ${prog.mix} / 10</span>`:''}<span style="flex:1"></span><span id="rs"><button class="btn alt" id="reset">Sterren wissen</button></span></div>
+ <p class="note">Elke halte heeft uitleg met voorbeelden en een rit van ${QN} oefeningen. Alles klopt voor 8 juist geeft 3 sterren, 6 juist 2 sterren, 4 juist 1 ster. Je sterren blijven bewaard in deze browser.</p></div></section>`;
+ $('#reset').onclick=()=>{$('#rs').innerHTML=`<span class="confirm"><span>Alle sterren wissen?</span><button class="btn alt" id="rno">Nee</button><button class="btn" id="ryes">Ja, wissen</button></span>`;$('#rno').onclick=renderMap;$('#ryes').onclick=()=>{prog={};save();totals();renderMap()}};
+ totals();}
+
+/* ========== halte ========== */
+function head(s,tab){const L=LINES[s.line-1];return `<div class="lhead band"><div class="wrap"><a class="back" href="#">← Kaart</a><div><p>Lijn ${L.n}: ${L.name}, halte ${s.no}</p><h2>${s.full}</h2><p>Doelen: ${s.goals.replace(/ · /g,', ')}</p></div><div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${tab==='uitleg'}" id="tu">Uitleg</button><button class="tab" role="tab" aria-selected="${tab==='oefen'}" id="to">Oefenen</button></div></div></div>`}
+function renderLearn(s){quiz=null;const L=s.learn();document.title=s.name+' · Meetkunde Express';app.style.setProperty('--lc',LINES[s.line-1].c);
+ app.innerHTML=head(s,'uitleg')+`<section class="band"><div class="wrap"><div class="learn"><figure class="lpic">${L.pic}</figure><div class="ltxt">${L.body}<div class="tip"><b>Let op!</b> ${L.tip}</div></div></div><h3>Voorbeelden</h3><div class="exs">${L.ex.map(([q,a])=>`<div class="ex"><p>${q}</p><button class="reveal">Toon antwoord</button><p class="ans" hidden>${a}</p></div>`).join('')}</div><div class="gorow"><button class="btn lc" id="go">Start de oefeningen</button></div></div></section>`;
+ app.querySelectorAll('.reveal').forEach(b=>b.onclick=()=>{b.nextElementSibling.hidden=false;b.remove()});
+ $('#to').onclick=$('#go').onclick=()=>startQuiz(s);$('#tu').onclick=()=>renderLearn(s);window.scrollTo(0,0)}
+
+/* ========== oefenen ========== */
+function makeQs(list,n){const qs=[],seen=new Set();let order=[];for(let i=0;qs.length<n&&i<n*30;i++){if(!order.length)order=shuffle(list);const [st,g]=order.pop();let q;try{q=g()}catch(e){console.error(e);continue}const sig=q.q+'|'+(q.pic||'').length+'|'+q.choices?.join('').length;if(seen.has(sig))continue;seen.add(sig);q.st=st;qs.push(q)}return qs}
+function startQuiz(s){const mix=!s;const list=mix?ST.flatMap(x=>x.gens.map(g=>[x,g])):s.gens.map(g=>[s,g]);quiz={s,mix,qs:makeQs(mix?shuffle(list).slice(0,40):list,mix?10:QN),i:0,score:0,res:[]};if(mix){app.style.setProperty('--lc','var(--l5)')}renderQ();window.scrollTo(0,0)}
+function renderQ(){const Q=quiz.qs[quiz.i];const s=quiz.s;const n=quiz.qs.length;
+ const top=mixHead()+`<section class="band"><div class="quiz"><div class="qtop"><div class="pips">${quiz.qs.map((_,i)=>`<span class="pip ${i<quiz.i?(quiz.res[i]?'ok':'no'):i===quiz.i?'now':''}"></span>`).join('')}</div><span class="qn">Vraag ${quiz.i+1} van ${n}</span></div><div class="qcard" id="qc">${quiz.mix?`<span class="from" style="color:${LINES[Q.st.line-1].c}">${Q.st.name}</span>`:''}<p class="qq">${Q.q}</p>`;
+ let body='';
+ if(Q.kind==='mc'){const pics=Q.choices.some(c=>String(c).startsWith('<svg'));if(Q.pic)body+=`<div class="qpic">${Q.pic}</div>`;body+=`<div class="chs${pics?' pics':''}">${Q.choices.map((c,i)=>`<button class="ch" data-i="${i}"><span class="k">${pics?'ABCDE'[i]:i+1}</span>${c}</button>`).join('')}</div>`}
+ if(Q.kind==='num'){if(Q.pic)body+=`<div class="qpic">${Q.pic}</div>`;body+=`<form class="numrow" id="nf"><label for="numin" class="note">Jouw antwoord</label><input id="numin" inputmode="decimal" autocomplete="off" aria-label="Jouw antwoord"><span class="u">${Q.unit||''}</span><button class="btn lc" type="submit">Controleer</button></form>`}
+ if(Q.kind==='click'){body+=`<div class="qpic" id="cp">${Q.pic}</div><p class="note" style="text-align:center">Klik op een kruispunt van het rooster.</p>`}
+ app.innerHTML=top+body+`<div id="fb"></div></div></div></section>`;
+ if(!quiz.mix){$('#tu').onclick=()=>renderLearn(s);$('#to').onclick=()=>startQuiz(s)}
+ if(Q.kind==='mc')app.querySelectorAll('.ch').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+ if(Q.kind==='num'){$('#nf').onsubmit=e=>{e.preventDefault();const raw=$('#numin').value.trim();if(!raw)return;const v=parseFloat(raw.replace(/\s/g,'').replace(',','.'));answer(isNaN(v)?null:v)};setTimeout(()=>$('#numin')?.focus({preventScroll:true}),30)}
+ if(Q.kind==='click')app.querySelectorAll('.hit').forEach(h=>h.onclick=()=>answer([+h.dataset.x,+h.dataset.y],h));}
+function mixHead(){if(!quiz.mix)return head(quiz.s,'oefen');return `<div class="lhead band" style="--lc:var(--l5)"><div class="wrap"><a class="back" href="#">← Kaart</a><div><p>Alle lijnen</p><h2>Eindrit</h2><p>10 vragen uit alle haltes door elkaar</p></div><span></span></div></div>`}
+function answer(v,el){const Q=quiz.qs[quiz.i];if(quiz.res.length>quiz.i)return;let ok=false,correctTxt='';
+ if(Q.kind==='mc'){ok=v===Q.ans;const bs=app.querySelectorAll('.ch');bs.forEach(b=>b.disabled=true);bs[Q.ans].classList.add('good');if(!ok)bs[v].classList.add('wrong');const pics=String(Q.choices[Q.ans]).startsWith('<svg');correctTxt=pics?'figuur '+'ABCDE'[Q.ans]:Q.choices[Q.ans]}
+ if(Q.kind==='num'){ok=v!==null&&Math.abs(v-Q.ans)<=Q.tol;$('#numin').disabled=true;$('#nf button').disabled=true;correctTxt=fmt(Q.ans)+(Q.unit&&Q.unit!=='°'?' '+Q.unit:Q.unit||'')}
+ if(Q.kind==='click'){ok=v[0]===Q.target[0]&&v[1]===Q.target[1];$('#cp').classList.add('done');app.querySelector(`.hit[data-x="${Q.target[0]}"][data-y="${Q.target[1]}"]`)?.classList.add('good');if(!ok&&el)el.classList.add('wrong');correctTxt=`het punt (${Q.target[0]}, ${Q.target[1]})`}
+ quiz.res.push(ok);if(ok)quiz.score++;
+ const last=quiz.i===quiz.qs.length-1;
+ const fb=$('#fb');fb.className='fb '+(ok?'ok':'no');fb.innerHTML=`<b class="h">${ok?pick(PRAISE):'Niet helemaal.'}</b>${ok?'':`<p>Het juiste antwoord is: <b>${correctTxt}</b>.</p>`}<p>${Q.why}</p><button class="btn lc" id="nx">${last?'Bekijk je resultaat':'Volgende vraag'}</button>`;
+ const pip=app.querySelectorAll('.pip')[quiz.i];pip.className='pip '+(ok?'ok':'no');
+ $('#nx').onclick=()=>{quiz.i++;if(quiz.i>=quiz.qs.length)renderResult();else{renderQ();$('#qc')?.scrollIntoView({block:'nearest'})}};$('#nx').focus({preventScroll:true});fb.scrollIntoView({block:'nearest',behavior:'smooth'});}
+function renderResult(){const {s,mix,score,qs}=quiz;const n=qs.length;const st=mix?0:(score>=8?3:score>=6?2:score>=4?1:0);let best=false;
+ if(mix){if(prog.mix==null||score>prog.mix){prog.mix=score;best=true}}else if(st>(prog[s.id]||0)){prog[s.id]=st;best=true}save();totals();
+ const msg=score===n?'Foutloos! Wat een rit.':score>=n*.75?'Heel goed gedaan!':score>=n/2?'Goed bezig. Nog een rit en je hebt het helemaal.':'Lees de uitleg nog eens en probeer opnieuw.';
+ const idx=s?ST.indexOf(s):-1;const next=idx>=0&&idx<ST.length-1?ST[idx+1]:null;
+ app.innerHTML=mixHead()+`<section class="band"><div class="quiz"><div class="qcard result"><h2>${score} van ${n} juist</h2>${mix?'':`<div class="big">${stars(st,'big')}</div>`}<p>${msg}</p>${best?`<span class="stamp">${mix?'Nieuw record':'Gestempeld'}</span>`:''}<div class="row"><button class="btn lc" id="again">Nog een rit</button>${mix?'':'<button class="btn alt" id="uit">Uitleg bekijken</button>'}${next?`<a class="btn alt" href="#${next.id}">Volgende halte: ${next.name}</a>`:''}<a class="btn alt" href="#">Naar de kaart</a></div></div></div></section>`;
+ if(!mix){$('#tu').onclick=$('#uit').onclick=()=>renderLearn(s);$('#to').onclick=()=>startQuiz(s)}$('#again').onclick=()=>startQuiz(mix?null:s);window.scrollTo(0,0)}
+
+document.addEventListener('keydown',e=>{if(!quiz||e.target.tagName==='INPUT')return;const Q=quiz.qs[quiz.i];if(!Q)return;if(Q.kind==='mc'&&quiz.res.length===quiz.i){const k=+e.key;if(k>=1&&k<=Q.choices.length)answer(k-1)}});
+
+/* ========== routes ========== */
+function route(){const h=location.hash.slice(1);app.style.removeProperty('--lc');if(h==='eindrit')startQuiz(null);else if(byId[h])renderLearn(byId[h]);else renderMap()}
+window.addEventListener('hashchange',route);
+function start(data){if(data&&data.prog)prog=Object.assign({},data.prog,prog);route();totals()}
+window.claude?.hot?.snapshot?.(()=>({prog}));
+window.__app={ST,makeQs,netOK,foldCube};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
