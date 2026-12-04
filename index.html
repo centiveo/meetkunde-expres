@@ -54,6 +54,30 @@ a{color:inherit}
 .stars svg{width:17px;height:17px}
 .so{fill:var(--line)}
 .sf{fill:#f5b800}
+.xt{display:inline-block;font-size:12px;font-weight:800;color:var(--lc);border:1.5px solid currentColor;border-radius:6px;padding:0 6px;line-height:1.5;vertical-align:middle;white-space:nowrap}
+.stop.ext .dotc{border-style:dashed}
+.stop.dim{opacity:.45}
+.lvlrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.lvlrow>b{font:600 20px Fredoka,sans-serif}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;border:1px solid var(--line)}
+.seg button{border:0;background:transparent;min-height:42px;padding:6px 14px;border-radius:9px;font-weight:800;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg button:focus-visible{outline:3px solid var(--l4);outline-offset:2px}
+.gls{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.gl{font-size:13px;font-weight:800;border-radius:7px;padding:2px 9px;background:rgba(255,255,255,.22)}
+.gl.u{background:#fff;color:var(--lc)}
+.lvlnote{background:var(--soft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:16px}
+.qx{margin:0 0 8px 8px}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.mo{border:1px solid var(--line);border-radius:16px;padding:14px 18px;background:var(--card)}
+.mo h4{font:600 20px/1.2 Fredoka,Nunito,sans-serif;margin:0 0 8px;color:var(--lc)}
+.mo p{margin:0 0 8px}
+.mo ul{margin:0 0 8px;padding-left:20px}
+.mo li{margin-bottom:4px}
+.life{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.lf{background:color-mix(in srgb,var(--lc) 9%,var(--bg));border-radius:16px;padding:14px 16px;border-left:6px solid var(--lc)}
+.lf b{display:block;font:600 19px/1.2 Fredoka,Nunito,sans-serif;margin-bottom:4px}
+.lf p{margin:0}
 .mixrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:12px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:800;cursor:pointer;text-decoration:none}
 .btn.alt{background:transparent;color:var(--ink);border-color:var(--line)}
@@ -235,7 +259,7 @@ const tf=(q,v,why,pic='')=>({kind:'mc',q:'Waar of niet waar? <br>“'+q+'”',pi
 const jn=(q,v,why,pic='')=>({kind:'mc',q,pic,choices:['Ja','Nee'],ans:v?0:1,why});
 const num=(q,pic,ans,unit,why,tol=1e-6)=>({kind:'num',q,pic,ans,unit,why,tol});
 const clk=(q,pic,target,why)=>({kind:'click',q,pic,target,why});
-const tfPool=pool=>()=>{const [s,v,w]=pick(pool);return tf(s,v,w||(v?'Dat klopt.':'Dat klopt niet.'))};
+const tfPool=pool=>()=>{const [s,v,w,x]=pick(pool);const q=tf(s,v,w||(v?'Dat klopt.':'Dat klopt niet.'));if(x)q.ext=true;return q};
 
 /* ========== tekeningen ========== */
 function grid(nx,ny,c=26,p=14){const W=nx*c+2*p,H=ny*c+2*p;const X=x=>p+x*c,Y=y=>p+(ny-y)*c,T=q=>[X(q[0]),Y(q[1])];let g='';for(let i=0;i<=nx;i++)g+=ln([X(i),Y(0)],[X(i),Y(ny)],'gl');for(let j=0;j<=ny;j++)g+=ln([X(0),Y(j)],[X(nx),Y(j)],'gl');return{W,H,X,Y,T,g,nx,ny,c}}
@@ -399,14 +423,14 @@ tfPool([['De hoogte van een driehoek staat altijd verticaal.',false,'De hoogte s
 
 {id:'vierhoeken',line:1,name:'Vierhoeken en diagonalen',full:'Vierhoeken en hun diagonalen',goals:'2.4.GL6.8 · GL6.9 · GL6.10 · +L6.5',
 learn:()=>({pic:svg(440,370,QUADS.map((k,i)=>nest(quadSVG(k,200,150),(i%2)*220+10,Math.floor(i/2)*185,200,150)+tx([(i%2)*220+110,Math.floor(i/2)*185+162],k,'lb')).join('')),
-body:`<p>Een <b>diagonaal</b> verbindt twee hoekpunten die niet naast elkaar liggen. Een vierhoek heeft er twee. Met de diagonalen kan je vierhoeken herkennen én definiëren:</p><div class="tscroll"><table class="tbl"><tr><th>Vierhoek</th><th>De diagonalen …</th></tr><tr><td>parallellogram</td><td>delen elkaar middendoor</td></tr><tr><td>rechthoek</td><td>zijn even lang en delen elkaar middendoor</td></tr><tr><td>ruit</td><td>staan loodrecht op elkaar en delen elkaar middendoor</td></tr><tr><td>vierkant</td><td>zijn even lang, staan loodrecht op elkaar en delen elkaar middendoor</td></tr></table></div><p>Een <b>eigenschap</b> is waar voor álle figuren van een soort: alle rechthoeken hebben even lange diagonalen. Een <b>definitie</b> bepaalt precies welke figuren erbij horen en welke niet. Zo is een vierkant ook een rechthoek én een ruit, en zijn ze allemaal parallellogrammen.</p>`,
+body:`<p>Een <b>diagonaal</b> verbindt twee hoekpunten die niet naast elkaar liggen. Een vierhoek heeft er twee. Aan de diagonalen kan je vierhoeken herkennen:</p><div class="tscroll"><table class="tbl"><tr><th>Vierhoek</th><th>De diagonalen …</th></tr><tr><td>parallellogram</td><td>delen elkaar middendoor</td></tr><tr><td>rechthoek</td><td>zijn even lang en delen elkaar middendoor</td></tr><tr><td>ruit</td><td>staan loodrecht op elkaar en delen elkaar middendoor</td></tr><tr><td>vierkant</td><td>zijn even lang, staan loodrecht op elkaar en delen elkaar middendoor</td></tr></table></div><p>Een <b>eigenschap</b> is waar voor álle figuren van een soort: alle rechthoeken hebben even lange diagonalen. Een <b>definitie</b> bepaalt precies welke figuren erbij horen en welke niet. Zo is een vierkant ook een rechthoek én een ruit, en zijn ze allemaal parallellogrammen.</p><p><span class="xt">uitbreiding</span> Je kan vierhoeken ook <b>definiëren</b> met hun diagonalen, bv. ‘een ruit is een vierhoek waarvan de diagonalen loodrecht op elkaar staan en elkaar middendoor delen’. Controleer zo’n definitie altijd met een tekening.</p>`,
 tip:'Loodrechte diagonalen alleen maken nog geen ruit. Teken twee lijnstukken die loodrecht snijden, maar niet in hun midden: je krijgt een vierhoek die geen ruit is.',
 ex:[['“Een vierhoek waarvan de diagonalen even lang zijn, loodrecht op elkaar staan en elkaar middendoor delen, is een vierkant.” Klopt dat?','Ja. Teken het maar: je krijgt altijd een vierkant.'],['Is “een vierhoek met loodrechte diagonalen is een ruit” een goede definitie?','Nee. Als de diagonalen elkaar niet middendoor delen, is het geen ruit.'],['Is elk vierkant een ruit?','Ja: vier gelijke zijden, en de diagonalen staan loodrecht en delen elkaar middendoor.']]}),
 gens:[
 ()=>{const k=pick([...QUADS,'geen']);const N=[...QUADS,'geen van deze'];const r=k==='geen'?'geen van deze':k;const W={parallellogram:'De diagonalen delen elkaar middendoor, meer niet.',rechthoek:'De diagonalen zijn even lang en delen elkaar middendoor, maar staan niet loodrecht.',ruit:'De diagonalen staan loodrecht en delen elkaar middendoor, maar zijn niet even lang.',vierkant:'De diagonalen zijn even lang, staan loodrecht en delen elkaar middendoor.',geen:'De diagonalen staan loodrecht, maar delen elkaar niet middendoor. Dan is het geen ruit en ook geen parallellogram.'};return mc('Kijk naar de diagonalen (de streepjes tonen gelijke stukken). Welke vierhoek is dit?',quadSVG(k),r,N,W[k])},
 ()=>{const opts=[['delen elkaar middendoor, maar zijn niet even lang en staan niet loodrecht','parallellogram'],['zijn even lang en delen elkaar middendoor, maar staan niet loodrecht','rechthoek'],['staan loodrecht op elkaar en delen elkaar middendoor, maar zijn niet even lang','ruit'],['zijn even lang, staan loodrecht op elkaar en delen elkaar middendoor','vierkant'],['staan loodrecht op elkaar, maar delen elkaar niet middendoor','geen van deze']];const [d,a]=pick(opts);return mc(`De diagonalen van een vierhoek <b>${d}</b>. Welke vierhoek is het?`,'',a,[...QUADS,'geen van deze'],a==='geen van deze'?'Zonder dat de diagonalen elkaar middendoor delen, is het geen parallellogram, rechthoek, ruit of vierkant.':'Vergelijk met de tabel: zo zijn de diagonalen van een '+a+'.')},
 ()=>{const D4=['ze delen elkaar middendoor','ze zijn even lang en delen elkaar middendoor','ze staan loodrecht op elkaar en delen elkaar middendoor','ze zijn even lang, staan loodrecht op elkaar en delen elkaar middendoor'];const i=R(0,3);return mc(`Welke eigenschap hebben de diagonalen van <b>elke ${QUADS[i]}</b>?`,'',D4[i],D4,'Precies deze eigenschap geldt voor alle '+['parallellogrammen','rechthoeken','ruiten','vierkanten'][i]+'.')},
-()=>{const [s,v,w]=pick([['Een ruit is een vierhoek met loodrechte diagonalen.',false,'Ook andere vierhoeken (bv. een vlieger) hebben loodrechte diagonalen. Ze moeten elkaar ook middendoor delen.'],['Een rechthoek is een vierhoek waarvan de diagonalen even lang zijn en elkaar middendoor delen.',true,'Precies de rechthoeken voldoen hieraan.'],['Een vierkant is een vierhoek met vier gelijke zijden.',false,'Dat geldt ook voor elke ruit. Je moet ook vier rechte hoeken eisen.'],['Een parallellogram is een vierhoek met twee paar evenwijdige zijden.',true,'Dat is precies de definitie.'],['Een rechthoek is een vierhoek met even lange diagonalen.',false,'Een gelijkbenig trapezium heeft ook even lange diagonalen.'],['Een vierkant is een ruit met vier rechte hoeken.',true,'Klopt.']]);return jn(`Is dit een goede definitie? <br>“${s}”`,v,w)},
+()=>{const [s,v,w,x]=pick([['Een ruit is een vierhoek met loodrechte diagonalen.',false,'Ook andere vierhoeken (bv. een vlieger) hebben loodrechte diagonalen. Ze moeten elkaar ook middendoor delen.',1],['Een rechthoek is een vierhoek waarvan de diagonalen even lang zijn en elkaar middendoor delen.',true,'Precies de rechthoeken voldoen hieraan.',1],['Een vierkant is een vierhoek met vier gelijke zijden.',false,'Dat geldt ook voor elke ruit. Je moet ook vier rechte hoeken eisen.'],['Een parallellogram is een vierhoek met twee paar evenwijdige zijden.',true,'Dat is precies de definitie.'],['Een rechthoek is een vierhoek met even lange diagonalen.',false,'Een gelijkbenig trapezium heeft ook even lange diagonalen.',1],['Een vierkant is een ruit met vier rechte hoeken.',true,'Klopt.']]);const q=jn(`Is dit een goede definitie? <br>“${s}”`,v,w);if(x)q.ext=true;return q},
 ()=>{const n=R(3,8);const N={3:'driehoek',4:'vierhoek',5:'vijfhoek',6:'zeshoek',7:'zevenhoek',8:'achthoek'};const pts=ngon(n,1,Math.PI/2);return num(`Hoeveel diagonalen heeft een ${N[n]}?`,polyPic(pts,220,180),n*(n-3)/2,'',`Uit elk hoekpunt vertrekken ${n-3} diagonalen. ${n} × ${n-3} = ${n*(n-3)}, maar zo tel je elke diagonaal twee keer: ${n*(n-3)} : 2 = ${n*(n-3)/2}.`)},
 tfPool([['Elk vierkant is een rechthoek.',true,'Een vierkant heeft vier rechte hoeken.'],['Elke rechthoek is een vierkant.',false,'Een rechthoek heeft niet altijd vier gelijke zijden.'],['Elk vierkant is een ruit.',true],['Elke ruit is een parallellogram.',true,'Een ruit heeft twee paar evenwijdige zijden.'],['De diagonalen van elke rechthoek staan loodrecht op elkaar.',false,'Alleen bij een vierkant.'],['De diagonalen van elk parallellogram delen elkaar middendoor.',true],['Een eigenschap is waar voor alle figuren van die soort.',true]])]},
 
@@ -438,7 +462,7 @@ tfPool([['Een balk is een vierzijdig prisma.',true],['Een piramide is een prisma
 
 {id:'ontvouwingen',line:2,name:'Ontvouwingen',full:'Ontvouwingen van kubus, balk, cilinder en kegel',goals:'2.4.GL6.7 · +L6.2 · +L6.3 · +L6.4',
 learn:()=>{const cross=[[1,0],[1,1],[0,2],[1,2],[2,2],[1,3]];return{pic:svg(460,200,nest(netSVG(cross,null,-1,36),0,10,170,170)+tx([80,192],'kubus','lb s')+nest(cylNet('ok'),150,20,170,130)+tx([235,192],'cilinder','lb s')+nest(coneNet('ok'),310,10,160,160)+tx([390,192],'kegel','lb s')),
-body:`<ul class="keys"><li>Een <b>ontvouwing</b> is een vlakke figuur die je tot een ruimtefiguur kan plooien.</li><li><b>Kubus:</b> zes vierkanten. Er bestaan 11 verschillende ontvouwingen. Vraag je af: overlappen er vlakken? Welke vlakken komen tegenover elkaar? In een rij van drie liggen het eerste en het derde vierkant tegenover elkaar.</li><li><b>Balk:</b> drie paar gelijke rechthoeken.</li><li><b>Cilinder:</b> twee cirkels en een rechthoek. De rechthoek is zo lang als de omtrek van de cirkel: diameter × 3,14.</li><li><b>Kegel:</b> een cirkel (het grondvlak) en een cirkelsector, een ‘taartpunt’ (de mantel). De gebogen rand is even lang als de omtrek van het grondvlak.</li></ul>`,
+body:`<ul class="keys"><li>Een <b>ontvouwing</b> is een vlakke figuur die je tot een ruimtefiguur kan plooien.</li><li><b>Kubus:</b> zes vierkanten. Er bestaan 11 verschillende ontvouwingen. Vraag je af: overlappen er vlakken? Welke vlakken komen tegenover elkaar? In een rij van drie liggen het eerste en het derde vierkant tegenover elkaar.</li><li><b>Balk:</b> drie paar gelijke rechthoeken.</li><li><b>Cilinder:</b> twee cirkels en een rechthoek. De rechthoek is zo lang als de omtrek van de cirkel: diameter × 3,14.</li><li><b>Kegel:</b> een cirkel (het grondvlak) en een cirkelsector, een ‘taartpunt’ (de mantel). De gebogen rand is even lang als de omtrek van het grondvlak. <span class="xt">uitbreiding</span></li><li>Ontvouwingen van een kubus, balk, cilinder en kegel zelf <b>tekenen</b>. <span class="xt">uitbreiding</span></li></ul>`,
 tip:'Zes vierkanten op één rij geven géén kubus. En de mantel van een kegel is géén driehoek: die heeft geen gebogen rand.',
 ex:[['Een cilinder heeft een grondvlak met diameter 10 cm. Hoe lang is de rechthoek van de ontvouwing?','10 × 3,14 = 31,4 cm.'],['Knip een feesthoedje open langs de naad. Welke vorm krijgt de mantel?','Een cirkelsector: een taartpunt van een grotere cirkel.'],['Een balk is 5 cm lang, 3 cm breed en 2 cm hoog. Welke rechthoeken zitten in de ontvouwing?','2 van 5 × 3, 2 van 5 × 2 en 2 van 3 × 2.']]}},
 gens:[
@@ -448,11 +472,11 @@ gens:[
 ()=>{const K=['ok','tri','small','rect'];return mc('Welke ontvouwing kan je tot een <b>kegel</b> plooien?','',coneNet('ok'),K.slice(1).map(coneNet),'De mantel van een kegel is een cirkelsector met een gebogen rand die precies rond het grondvlak past. Een driehoek of rechthoek heeft geen gebogen rand; een te kleine sector sluit niet.')},
 ()=>{return mc('Welke ontvouwing kan je tot een <b>cilinder</b> plooien?','',cylNet('ok'),['short','big','diff'].map(cylNet),'Twee even grote cirkels en een rechthoek die zo lang is als de omtrek van de cirkel (ongeveer 3 keer de diameter).')},
 ()=>{const l=R(4,8),b=R(3,l-1),h=R(1,b-1);const [x,y]=pick([[l,b],[l,h],[b,h]]);return num(`Een balk is ${l} cm lang, ${b} cm breed en ${h} cm hoog. Hoeveel rechthoeken van ${x} cm op ${y} cm zitten er in de ontvouwing?`,'',countRects(l,b,h,x,y),'',`Een balk heeft drie paar gelijke zijvlakken: 2 van ${l} op ${b}, 2 van ${l} op ${h} en 2 van ${b} op ${h}.`)},
-tfPool([['Zes vierkanten op één rij kan je tot een kubus plooien.',false,'Dan overlappen er vlakken en blijven twee kanten open.'],['Een kubus heeft 11 verschillende ontvouwingen.',true],['De mantel van een kegel is een driehoek.',false,'Het is een cirkelsector, een taartpunt.'],['De ontvouwing van een cilinder bestaat uit twee cirkels en een rechthoek.',true],['Een balk heeft drie paar gelijke zijvlakken.',true]])]},
+tfPool([['Zes vierkanten op één rij kan je tot een kubus plooien.',false,'Dan overlappen er vlakken en blijven twee kanten open.'],['Een kubus heeft 11 verschillende ontvouwingen.',true],['De mantel van een kegel is een driehoek.',false,'Het is een cirkelsector, een taartpunt.',1],['De ontvouwing van een cilinder bestaat uit twee cirkels en een rechthoek.',true],['Een balk heeft drie paar gelijke zijvlakken.',true]])]},
 
 {id:'aanzichten',line:2,name:'Aanzichten',full:'Grondplan, aanzichten en bouwen',goals:'2.4.GL6.20 · +L6.7',
 learn:()=>{const h=[[2,1,0],[3,1,1],[1,0,0]];return{pic:svg(470,250,nest(isoSVG(h),0,10,230,200)+tx([110,232],'bouwwerk','lb s')+nest(planSVG(h,34),236,6,122,146)+tx([297,162],'grondplan','lb s')+nest(viewSVG(vFront(h),20),370,10,84,84)+tx([412,104],'vooraanzicht','lb s')+nest(viewSVG(vRight(h),20),370,128,84,84)+tx([412,222],'zijaanzicht rechts','lb s')),
-body:`<ul class="keys"><li>Een <b>grondplan</b> is een tekening van bovenaf. Het getal in elk vakje zegt hoeveel blokjes erop gestapeld staan.</li><li>Het <b>vooraanzicht</b> is wat je ziet als je recht van voren kijkt. Per kolom zie je het hoogste torentje.</li><li>Het <b>zijaanzicht</b> zie je van opzij (links of rechts), het <b>bovenaanzicht</b> van bovenaf.</li><li>Met een grondplan of aanzichten kan je een bouwwerk nabouwen. Omgekeerd teken je de aanzichten bij een perspectieftekening.</li></ul>`,
+body:`<ul class="keys"><li>Een <b>grondplan</b> is een tekening van bovenaf. Het getal in elk vakje zegt hoeveel blokjes erop gestapeld staan.</li><li>Het <b>vooraanzicht</b> is wat je ziet als je recht van voren kijkt. Per kolom zie je het hoogste torentje.</li><li>Het <b>zijaanzicht</b> zie je van opzij (links of rechts), het <b>bovenaanzicht</b> van bovenaf.</li><li>Met een grondplan of aanzichten kan je een bouwwerk nabouwen.</li><li>Omgekeerd teken je zelf de aanzichten bij een perspectieftekening. <span class="xt">uitbreiding</span></li></ul>`,
 tip:'Bij het zijaanzicht van rechts staat de voorkant rechts in je tekening. Draai in gedachten mee!',
 ex:[['Een grondplan heeft de getallen 3, 1, 2 en 2. Hoeveel blokjes zijn er?','3 + 1 + 2 + 2 = 8 blokjes.'],['Je ziet van voren drie torens: 1, 3 en 2 hoog. Kunnen er meer dan 6 blokjes zijn?','Ja: achter de torens kunnen nog blokjes staan die je van voren niet ziet.']]}},
 gens:[
@@ -460,6 +484,7 @@ gens:[
 ()=>{let h,F,ch;for(;;){h=genBuild();F=vFront(h);const cand=[F,vRight(h),vLeft(h),F.slice().reverse()];const keys=cand.map(c=>c.join());if(new Set(keys).size===4){ch=cand;break}}const pic=svg(390,210,nest(isoSVG(h),0,5,230,200)+nest(planSVG(h,36),250,8,128,152));return mc('Welke tekening is het <b>vooraanzicht</b>?',pic,viewSVG(ch[0]),ch.slice(1).map(c=>viewSVG(c)),'Kijk van voren: per kolom (links, midden, rechts) zie je het hoogste torentje: '+F.join(', ')+'.')},
 ()=>{let h,ch;for(;;){h=genBuild();const cand=[vRight(h),vLeft(h),vFront(h),vFront(h).slice().reverse()];if(new Set(cand.map(c=>c.join())).size===4){ch=cand;break}}const pic=svg(390,210,nest(isoSVG(h),0,5,230,200)+nest(planSVG(h,36),250,8,128,152));return mc('Welke tekening is het <b>zijaanzicht van rechts</b>?',pic,viewSVG(ch[0]),ch.slice(1).map(c=>viewSVG(c)),'Van rechts zie je per rij het hoogste torentje. De achterste rij staat links in je tekening, de voorste rij rechts.')},
 ()=>{let h,v;for(;;){h=genBuild();v={f:vFront(h).join(),r:vRight(h).join(),l:vLeft(h).join()};if(new Set(Object.values(v)).size===3)break}const k=pick(['f','r','l']);const cols=k==='f'?vFront(h):k==='r'?vRight(h):vLeft(h);const N={f:'vooraanzicht',r:'zijaanzicht van rechts',l:'zijaanzicht van links'};return mc('Welk aanzicht van dit bouwwerk is de oranje omlijnde tekening?',svg(470,210,nest(isoSVG(h),0,5,230,200)+nest(planSVG(h,36),236,8,128,152)+`<rect x="372" y="44" width="92" height="92" rx="10" style="fill:none;stroke:var(--l4);stroke-width:3"/>`+nest(viewSVG(cols),376,48,84,84)),N[k],['vooraanzicht','zijaanzicht van rechts','zijaanzicht van links','bovenaanzicht'],'Vergelijk de hoogtes van de torentjes met het grondplan. Het is het '+N[k]+'.')},
+()=>{let h,alts;for(;;){h=genBuild();const c=R(0,2);const a=h.map(r=>r.slice());a[0][c]=a[0][c]===3?2:a[0][c]+1;const m=h.map(r=>r.slice().reverse());const sw=h.slice().reverse().map(r=>r.slice());alts=[a,m,sw];const vis=x=>vFront(x).join()!==vFront(h).join()||vRight(x).join()!==vRight(h).join();if(new Set([h,...alts].map(x=>JSON.stringify(x))).size===4&&sw[0].some(v=>v)&&vis(m)&&vis(sw))break}return mc('Welk bouwwerk hoort bij dit grondplan?',planSVG(h,40),isoSVG(h),alts.map(x=>isoSVG(x)),'Lees het grondplan vakje per vakje: het getal is de hoogte van het torentje op die plaats. Let goed op waar de voorkant is.')},
 tfPool([['Een grondplan is een bovenaanzicht met getallen.',true],['Het vooraanzicht toont per kolom het hoogste torentje.',true],['Vooraanzicht en zijaanzicht zijn altijd hetzelfde.',false],['Met alleen het vooraanzicht weet je altijd hoeveel blokjes er zijn.',false,'Achter de voorste torens kunnen blokjes verstopt staan.']])]},
 
 /* ---------- LIJN 3 ---------- */
@@ -591,9 +616,217 @@ gens:[
 ()=>{const [q,a,w]=pick([['‘Ten minste 3’ betekent …','3 of meer',['3 of minder','precies 3','minder dan 3']],['‘Ten hoogste 3’ betekent …','3 of minder',['3 of meer','precies 3','meer dan 3']],['‘Juist één’ betekent …','precies 1, niet meer en niet minder',['minstens 1','hoogstens 1','geen enkele']],['‘Niet alle’ betekent …','minstens één niet',['geen enkele','allemaal niet','juist één niet']],['‘Geen enkele’ betekent …','nul',['één','minstens één','sommige']]]);return mc(q,'',a,w,'Zie de tabel bij de uitleg.')},
 ()=>{const [c,good,bad,w]=pick([['Alle veelvouden van 3 zijn oneven.',()=>6*R(1,6),()=>3*(2*R(0,6)+1),'een even veelvoud van 3'],['Alle even getallen zijn deelbaar door 4.',()=>4*R(0,8)+2,()=>4*R(1,9),'een even getal dat niet deelbaar is door 4'],['Geen enkel veelvoud van 5 is even.',()=>10*R(1,4),()=>5*(2*R(0,4)+1),'een even veelvoud van 5']]);const g=good();const ws=new Set();while(ws.size<3)ws.add(bad());return mc(`Welk getal is een <b>tegenvoorbeeld</b> voor de uitspraak “${c}”?`,'',String(g),[...ws].map(String),`${g} is ${w}. Eén tegenvoorbeeld volstaat om te tonen dat de uitspraak niet waar is.`)}]}
 ];
+/* ========== extra uitleg en leefwereld ========== */
+const X=`<span class="xt">uitbreiding</span>`;
+const EXTRA={
+lijnen:{steps:[
+[`Wat betekent begrensd?`,`<p>Begrensd betekent: er is een grens, een plaats waar het stopt. Onbegrensd betekent: het stopt nooit.</p><p>Denk aan een straat: een doodlopende straat is aan één kant begrensd. Een weg die je in je fantasie eindeloos ver laat doorlopen, is onbegrensd.</p>`],
+[`Hoe lees je de haakjes?`,`<p>Een haakje [ of ] is een muurtje: daar stopt de lijn.</p><ul><li><b>AB</b>: geen muurtjes, de lijn loopt aan beide kanten verder.</li><li><b>[AB</b>: een muurtje bij A. Je start in A en loopt voorbij B eindeloos door.</li><li><b>[AB]</b>: muurtjes aan beide kanten. Dit stuk kan je afmeten.</li></ul><p>Let op de volgorde: bij [AB is A het beginpunt, bij [BA is B het beginpunt. Dat zijn twee verschillende halfrechten die elk een andere kant op lopen.</p>`],
+[`Waarom kan je een rechte niet meten?`,`<p>Meten betekent: je legt je lat aan het begin en leest af waar het stopt. Een rechte heeft geen begin en geen einde, dus er valt niets af te lezen.</p><p>Ook al teken je ze maar 5 cm lang op je blad: in gedachten loopt ze verder, voorbij je bank, de school, zelfs de aarde.</p>`],
+[`Zo teken je ze netjes`,`<p>Gebruik altijd je lat of geodriehoek. Bij een lijnstuk zet je twee duidelijke punten en stop je precies daar. Bij een rechte of halfrechte trek je de lijn tot dicht bij de rand van je blad, zodat je ziet dat ze verder loopt. Geef punten altijd een hoofdletter.</p>`]],
+life:[
+[`Laserpointer`,`Het licht vertrekt in de laser (het beginpunt) en gaat rechtdoor. Zonder muur in de weg zou het eindeloos doorgaan: een halfrechte.`],
+[`Voetbalveld`,`De zijlijn loopt van hoekvlag tot hoekvlag: twee eindpunten, dus een lijnstuk. Daarom kan de terreinknecht ze precies afmeten.`],
+[`Treinspoor`,`Een recht stuk spoor tussen twee stations is een lijnstuk. Kijk je langs de rails in de verte, dan lijkt het spoor eindeloos door te lopen, zoals een rechte.`],
+[`Zebrapad`,`Elke witte streep heeft een begin en een einde: allemaal lijnstukken, en ze zijn even lang.`]]},
+
+driehoeken:{steps:[
+[`Sorteren volgens de zijden`,`<p>Meet de drie zijden met je lat.</p><ul><li>Drie keer dezelfde lengte: <b>gelijkzijdig</b>.</li><li>Twee keer dezelfde lengte: <b>gelijkbenig</b>. De twee gelijke zijden heten de benen, vandaar de naam.</li><li>Drie verschillende lengtes: <b>ongelijkbenig</b>, ‘geen gelijke benen’.</li></ul>`],
+[`Sorteren volgens de hoeken`,`<p>Vergelijk elke hoek met de rechte hoek van je geodriehoek.</p><ul><li>Alle drie kleiner dan 90°: <b>scherphoekig</b>.</li><li>Eén hoek precies 90°: <b>rechthoekig</b>.</li><li>Eén hoek groter dan 90°: <b>stomphoekig</b>.</li></ul><p>Een driehoek heeft nooit twee rechte of twee stompe hoeken, want samen zijn de drie hoeken altijd 180°. Je kan beide sorteringen combineren: een driehoek kan bv. rechthoekig én gelijkbenig zijn.</p>`],
+[`Regelmatig: twee proeven`,`<p>Een veelhoek is pas regelmatig als hij <b>twee</b> proeven haalt:</p><ul><li>Proef 1: alle zijden even lang.</li><li>Proef 2: alle hoeken even groot.</li></ul><p>Zakt hij voor één proef, dan is hij onregelmatig. Net zoals bij een zwembrevet waarvoor je twee proeven moet halen: één halen is niet genoeg.</p>`],
+[`Waarom 120° in de zeshoek?`,`<p>Verbind het middelpunt met de zes hoekpunten. Je krijgt zes driehoekjes. Elk driehoekje heeft drie zijden die even lang zijn als de straal (die paste je af met de passer), dus ze zijn gelijkzijdig.</p><p>In een gelijkzijdige driehoek is elke hoek 180° : 3 = 60°. In elk hoekpunt van de zeshoek komen twee van die hoeken samen: 60° + 60° = 120°.</p>`]],
+life:[
+[`Verkeersborden`,`Een voorrangsbord is een gelijkzijdige driehoek, een STOP-bord een regelmatige achthoek. Regelmatige vormen herken je van ver.`],
+[`Honingraat`,`Bijen bouwen regelmatige zeshoeken. Die passen perfect tegen elkaar, zonder gaten, en kosten weinig was.`],
+[`Tentje op kamp`,`Een tent van voren bekeken is meestal een gelijkbenige driehoek: de twee schuine kanten zijn even lang.`],
+[`Pizza in zes stukken`,`Snij je een ronde pizza in 6 gelijke punten, dan is elke punt in het midden 60°, net als de driehoekjes in een regelmatige zeshoek.`]]},
+
+hoogte:{steps:[
+[`Hoogte meet je loodrecht`,`<p>Hoe meet je hoe groot je bent? Je staat recht tegen de muur en meet van de grond recht naar boven, niet schuin.</p><p>Bij een driehoek is dat net zo: de basis is ‘de grond’ en de hoogte is de kortste weg van het overstaande hoekpunt naar die grond. Die weg staat altijd loodrecht op de basis.</p>`],
+[`Zo teken je de hoogte`,`<ul><li>Kies welke zijde de basis is.</li><li>Leg de lange zijde van je geodriehoek op de basis.</li><li>Schuif tot de middenlijn van je geodriehoek door het overstaande hoekpunt gaat.</li><li>Teken de lijn van het hoekpunt tot de basis en zet het teken van de rechte hoek.</li></ul>`],
+[`Elke zijde kan basis zijn`,`<p>Draai je blad: een andere zijde ligt onderaan en wordt de basis. Bij die nieuwe basis hoort een nieuwe hoogte, vanuit een ander hoekpunt. Een driehoek heeft dus drie hoogtes.</p><p>Later bereken je de oppervlakte met basis × hoogte : 2. Dan moeten basis en hoogte altijd bij elkaar horen.</p>`],
+[`Als de hoogte buiten valt`,`<p>Bij een stomphoekige driehoek ‘hangt’ de top soms voorbij de basis, zoals een overhangende rots. Verleng de basis met een stippellijn en teken de hoogte tot op die verlenging. Ze valt dan buiten de driehoek, en dat is helemaal juist.</p>`]],
+life:[
+[`Bij de schoolarts`,`Je staat recht tegen de meetlat. Je lengte wordt loodrecht gemeten, net zoals een hoogte.`],
+[`Glijbaan`,`De glijbaan is de schuine zijde. De ladder staat loodrecht op de grond: dat is de hoogte. De grond ertussen is de basis.`],
+[`Dak van een huis`,`De hoogte van het dak meet je loodrecht van de zoldervloer tot de nok, niet langs de schuine dakpannen.`],
+[`Trapeziumtafels`,`Veel klastafels zijn trapeziums. De twee evenwijdige randen zijn de basissen; de breedte van de tafel ertussen is de hoogte.`]]},
+
+vierhoeken:{steps:[
+[`Wat zijn diagonalen?`,`<p>Kies een hoekpunt en verbind het met het hoekpunt dat er schuin tegenover ligt. Dat is een diagonaal. In een vierhoek kan je er twee tekenen; ze kruisen elkaar in het snijpunt.</p>`],
+[`Drie dingen om te controleren`,`<ul><li><b>Even lang?</b> Meet beide diagonalen met je lat.</li><li><b>Loodrecht?</b> Leg je geodriehoek in het snijpunt: is de hoek 90°?</li><li><b>Delen ze elkaar middendoor?</b> Meet van het snijpunt naar de vier hoekpunten. Zijn de twee stukken van elke diagonaal even lang?</li></ul>`],
+[`De vierhoekenfamilie`,`<p>Zie de vierhoeken als een familie. Het parallellogram is de grootouder. Rechthoek en ruit zijn de kinderen: ze hebben alles van het parallellogram, plus iets extra. Het vierkant is het kleinkind: het heeft alles van de rechthoek én alles van de ruit.</p><p>Daarom zijn de diagonalen van een vierkant even lang (zoals bij de rechthoek) én loodrecht (zoals bij de ruit).</p>`],
+[`Eigenschap of definitie?`,`<p>Een <b>eigenschap</b> vertelt iets wat altijd waar is: “Alle vierkanten hebben vier rechte hoeken.”</p><p>Een <b>definitie</b> is een toegangsregel, zoals aan de ingang van een club: wie eraan voldoet, mag binnen, en verder niemand. Een goede definitie is niet te streng (dan vallen echte leden uit de boot) en niet te los (dan glippen indringers binnen).</p>`],
+[`Definiëren met diagonalen ${X}`,`<p>Je kan een definitie ook bouwen met diagonalen. Test ze altijd met een tekening: teken eerst de twee diagonalen volgens de regel, verbind dan de eindpunten en kijk welke vierhoek je krijgt. Krijg je soms iets anders dan bedoeld? Dan is de definitie te los.</p>`]],
+life:[
+[`Vlieger`,`De twee latjes van een vlieger zijn diagonalen. Ze staan loodrecht, maar maar één latje wordt middendoor gedeeld. Daarom is een vlieger geen ruit.`],
+[`Kader ophangen`,`Is je fotokader echt rechthoekig? Meet de diagonalen: zijn ze even lang, dan zijn de hoeken recht. Schrijnwerkers gebruiken die truc echt.`],
+[`Scheef gezakt doel`,`Duw tegen een houten doeltje en het zakt scheef: de hoeken zijn niet meer recht en de diagonalen niet meer even lang. Van een rechthoek werd het een parallellogram.`],
+[`Schaakbord`,`Een vierkant schaakbord: de twee diagonalen zijn even lang, kruisen in het midden en staan loodrecht op elkaar.`]]},
+
+ruimtefiguren:{steps:[
+[`Vlak of gebogen?`,`<p>Leg de figuur op tafel en probeer te rollen. Rolt ze? Dan heeft ze een gebogen oppervlak: cilinder, kegel of bol. Blijft ze plat liggen op elk vlak? Dan is het een veelvlak. ‘Veel-vlak’ betekent: gemaakt van veel vlakke stukken.</p>`],
+[`Tellen zonder fouten`,`<p>Tel met een systeem. Bij een balk:</p><ul><li>bovenkant: 1 vlak, 4 ribben, 4 hoekpunten;</li><li>onderkant: 1 vlak, 4 ribben, 4 hoekpunten;</li><li>rondom: 4 vlakken en 4 opstaande ribben.</li></ul><p>Samen 6 vlakken, 12 ribben en 8 hoekpunten. Vergeet de verborgen achterkant niet: die zie je als stippellijnen.</p>`],
+[`Oppervlak of oppervlakte?`,`<p>Het <b>oppervlak</b> kan je aanraken: de buitenkant, zoals het papier rond een cadeau. De <b>oppervlakte</b> is een getal met een eenheid: hoeveel cm² papier dat is.</p><p>Ezelsbruggetje: oppervlak<b>te</b> eindigt zoals groot<b>te</b>: het gaat over hoe groot iets is.</p>`],
+[`Sorteren met en, of, niet`,`<p>“Figuren met een gebogen oppervlak <b>en</b> een vlak grondvlak”: cilinder en kegel. “Veelvlakken die <b>geen</b> prisma zijn”: piramides. Zo leer je heel precies naar eigenschappen kijken.</p>`]],
+life:[
+[`In de supermarkt`,`Melkpakken zijn balken, blikjes cilinders, appelsienen bollen en ijshoorntjes kegels. Kijk eens rond in de rekken!`],
+[`Dobbelsteen`,`Een gewone dobbelsteen is een kubus: 6 zijvlakken (1 tot 6 ogen), 12 ribben en 8 hoekpunten.`],
+[`Cadeau inpakken`,`Om een doos in te pakken moet je het hele oppervlak bedekken. Hoeveel papier dat is, is de oppervlakte.`],
+[`Blokjesgame`,`In een blokjesgame is alles uit kubussen gebouwd. Hoeveel ribben heeft één blokje? 12.`]]},
+
+prisma:{steps:[
+[`Hoe herken je een prisma?`,`<p>Zet de figuur rechtop. Is de bovenkant een exacte kopie van de onderkant, recht erboven? En zijn alle zijkanten rechthoeken? Dan is het een recht prisma.</p><p>Je kan het zien alsof je de vorm van het grondvlak omhoog trekt, zoals speelklei die je door een vormpje duwt.</p>`],
+[`Hoe heet het prisma?`,`<p>Tel de zijden van het grondvlak. Driehoek: driezijdig prisma. Vierhoek: vierzijdig prisma (daar horen balk en kubus bij). Zeshoek: zeszijdig prisma.</p>`],
+[`Tellen met een formule`,`<p>Heeft het grondvlak n zijden, dan is er:</p><ul><li>n opstaande rechthoeken + grondvlak + bovenvlak = n + 2 zijvlakken;</li><li>n ribben onder, n boven en n rechtop = 3 × n ribben;</li><li>n hoekpunten onder en n boven = 2 × n hoekpunten.</li></ul><p>Controle met de kubus (n = 4): 6 zijvlakken, 12 ribben, 8 hoekpunten. Klopt!</p>`],
+[`Omwentelingslichamen`,`<p>Kleef een vlakke figuur aan een stokje en draai heel snel. Je ogen zien dan een ruimtefiguur. Een rechthoek wordt een cilinder, een rechthoekige driehoek een kegel en een halve cirkel een bol. Het stokje is de as: die loopt door het midden van de ruimtefiguur.</p>`]],
+life:[
+[`Chocoladedoos`,`Sommige chocoladedozen zijn driezijdige prisma’s: twee driehoeken met drie rechthoeken ertussen.`],
+[`Potlood`,`Een ongeslepen zeshoekig potlood is een zeszijdig prisma. Slijp je het, dan krijg je vooraan een kegel.`],
+[`Pottenbakken`,`Een pottenbakker vormt klei op een draaischijf. Alles wat zo rond een as gedraaid wordt, is een omwentelingslichaam.`],
+[`Tol`,`Een draaiende tol ziet eruit als een kegel of een bol: draaien maakt iets ronds.`]]},
+
+ontvouwingen:{steps:[
+[`Wat is ontvouwen?`,`<p>Neem een lege doos en knip ze open langs een paar ribben, zodat je ze plat kan leggen zonder dat er stukken loskomen. Wat je dan ziet, is een ontvouwing. Omgekeerd: plooi je de ontvouwing weer dicht, dan heb je de doos terug.</p>`],
+[`Kan dit een kubus worden?`,`<ul><li>Zijn het precies 6 vierkanten?</li><li>Komen er nooit twee vierkanten op dezelfde plaats als je plooit?</li><li>Zitten er nergens 4 vierkanten rond één hoekpunt? Dan kan je daar niet plooien.</li></ul><p>Tip: kies een vierkant als bodem en plooi in gedachten de andere omhoog. Elk vierkant moet een eigen plek krijgen: onder, boven, voor, achter, links en rechts.</p>`],
+[`Welke vlakken liggen tegenover elkaar?`,`<p>In een rij van drie vierkanten liggen het eerste en het derde tegenover elkaar: het middelste komt ertussen. Op een dobbelsteen liggen 1 en 6 tegenover elkaar, dus in de ontvouwing zit er één vakje tussen.</p>`],
+[`Cilinder: hoe lang is de rechthoek?`,`<p>Rol een blad papier rond een blikje. Het papier moet precies één keer rondgaan: de lengte van de rechthoek is dus de omtrek van de cirkel, ongeveer 3,14 keer de diameter.</p><p>Een blikje met een diameter van 6,5 cm heeft een etiket van ongeveer 6,5 × 3,14 ≈ 20,4 cm lang.</p>`],
+[`Kegel ${X}`,`<p>Knip een feesthoedje open langs de naad: je krijgt geen driehoek, maar een taartpunt met een ronde rand. Die ronde rand moet precies rond het grondvlak passen, dus even lang zijn als de omtrek van de cirkel.</p>`]],
+life:[
+[`Pakjes van de webwinkel`,`Elke kartonnen doos die thuis aankomt, werd uit één plat stuk karton geplooid: een ontvouwing van een balk, met extra plakstroken.`],
+[`Etiket van een blikje`,`Trek het etiket van een blik voorzichtig los: het is een rechthoek die zo lang is als de omtrek van het blik.`],
+[`Feesthoedje ${X}`,`Een feesthoedje is een kegelmantel zonder grondvlak. Daarom kan je het op je hoofd zetten.`],
+[`Zelf een dobbelsteen maken`,`Teken een kruisvormige ontvouwing en zet de ogen zo dat vlakken die tegenover elkaar liggen samen 7 zijn: 1 en 6, 2 en 5, 3 en 4.`]]},
+
+aanzichten:{steps:[
+[`Een grondplan lezen`,`<p>Een grondplan is een kaartje van bovenaf. In elk vakje staat hoeveel blokjes je op die plaats stapelt. Een leeg vakje: daar staat niets. Kijk ook waar ‘voorkant’ staat: van daaruit bekijk je het bouwwerk.</p>`],
+[`Bouwen vanuit een grondplan`,`<p>Neem blokjes en bouw vakje per vakje. Werk van achter naar voor, dan zit je hand niet in de weg. Controleer daarna van voren en van opzij of alles klopt met het plan.</p>`],
+[`Het vooraanzicht`,`<p>Ga van links naar rechts langs de kolommen. Zoek in elke kolom het grootste getal: dat torentje steekt boven de andere uit en is wat je van voren ziet. De kleinere torentjes erachter verdwijnen.</p>`],
+[`Het zijaanzicht ${X}`,`<p>Stel je voor dat je naar de rechterkant van het bouwwerk wandelt en ernaar kijkt. Nu is de voorkant aan je rechterhand. Neem per rij, van achter naar voor, het hoogste torentje en teken dat van links naar rechts.</p>`]],
+life:[
+[`Bouwinstructies`,`Een bouwboekje voor blokjes toont elke stap in perspectief. Een architect tekent ook voor- en zijaanzichten en grondplannen.`],
+[`Blokjesgame`,`Vlieg je in een blokjesgame hoog boven je bouwwerk en kijk je recht naar beneden, dan zie je het bovenaanzicht.`],
+[`Plattegrond van je kamer`,`Teken je kamer van bovenaf: bed, bureau, kast. Zet in elk vak hoe hoog het meubel is. Dan heb je een grondplan met getallen.`],
+[`Skyline van een stad`,`Een foto van een stad van ver is een vooraanzicht: je ziet de hoogste gebouwen, de lagere erachter verdwijnen.`]]},
+
+coordinaten:{steps:[
+[`Waarom coördinaten?`,`<p>Met coördinaten geef je een plaats precies door met twee getallen. Iedereen die dezelfde afspraak kent, vindt exact hetzelfde punt terug.</p>`],
+[`De afspraak: eerst x, dan y`,`<p>Start altijd in de oorsprong (0, 0), linksonder. Het eerste getal zegt hoeveel stappen naar rechts (langs de x-as), het tweede hoeveel stappen omhoog (langs de y-as).</p><p>(4, 1) is dus 4 rechts en 1 omhoog. (1, 4) is 1 rechts en 4 omhoog: een heel ander punt.</p>`],
+[`Coördinaten aflezen`,`<p>Staat er een punt op het rooster? Ga recht naar beneden tot de x-as en lees het getal af: dat is x. Ga recht naar links tot de y-as: dat is y. Schrijf (x, y).</p>`],
+[`Handige weetjes`,`<p>Een punt op de x-as heeft y = 0, bv. (5, 0). Een punt op de y-as heeft x = 0, bv. (0, 3). Punten met dezelfde x liggen op één verticale lijn, punten met dezelfde y op één horizontale lijn. Zo vind je snel het vierde hoekpunt van een rechthoek.</p>`]],
+life:[
+[`Zeeslag`,`Bij zeeslag roep je “B4!”: een letter voor de kolom en een cijfer voor de rij. Dat werkt net als coördinaten.`],
+[`Schaken`,`Elk vakje heeft een naam zoals e4: eerst de kolom, dan de rij. Zo schrijven schakers hun zetten op.`],
+[`In de bioscoop`,`Op je ticket staat rij 7, stoel 12. Met die twee getallen vind je je plaats.`],
+[`Kaart op je gsm`,`Elke plek op aarde heeft twee coördinaten. Zo weet je gsm precies waar je bent en kan je een vriend je locatie sturen.`]]},
+
+kijklijnen:{steps:[
+[`Kijken in rechte lijnen`,`<p>Licht reist in rechte lijnen. Daarom zie je alleen wat je met een rechte lijn vanuit je oog kan bereiken. Die denkbeeldige lijn heet een kijklijn. Op een tekening kan je ze echt trekken met je lat.</p>`],
+[`De dode hoek vinden`,`<p>Trek kijklijnen van je oog langs de twee buitenranden van een hindernis. Alles achter de hindernis, tussen die twee lijnen, kan je niet zien. Hoe dichter je bij de hindernis staat, hoe groter dat verborgen gebied wordt.</p>`],
+[`Van waar is de foto genomen?`,`<p>Kijk op de foto welk voorwerp links, in het midden en rechts staat. Ga dan op de plattegrond elke mogelijke plek af. Stel je voor dat je daar staat en naar het midden kijkt. Bij welke plek zie je dezelfde volgorde?</p>`],
+[`Een kaart oriënteren`,`<p>Een kaart is een tekening van bovenaf. Om ze te gebruiken, draai je ze tot ze klopt met wat je ziet: de straat links van je ligt dan ook links op de kaart. De noordpijl helpt: draai de kaart tot de pijl echt naar het noorden wijst.</p>`]],
+life:[
+[`Verstoppertje`,`Wie goed verstoppertje speelt, gebruikt kijklijnen: je zoekt een plek in de dode hoek van de zoeker, achter een muur of struik.`],
+[`Dode hoek van een vrachtwagen`,`Een chauffeur kan fietsers vlak naast zijn cabine niet zien. Blijf dus uit de dode hoek: wacht achter de vrachtwagen.`],
+[`Plattegrond op uitstap`,`In een pretpark of zoo krijg je een plattegrond. Draai hem tot hij klopt met wat je ziet, dan vind je snel de uitgang.`],
+[`Foto’s maken`,`Wil je je vriend en de toren samen op de foto? Verplaats je tot ze naast elkaar staan en niet op dezelfde kijklijn achter elkaar.`]]},
+
+schaal:{steps:[
+[`Wat zegt 1 : 25 000?`,`<p>Lees het als: 1 cm op de kaart is 25 000 cm in het echt. Alles is in het echt 25 000 keer zo groot als op de kaart. Omdat 25 000 cm hetzelfde is als 250 m, kan je ook zeggen: 1 cm op de kaart = 250 m in het echt.</p>`],
+[`Rekenen in drie stappen`,`<ul><li>Meet de afstand op de kaart in cm.</li><li>Vermenigvuldig met het getal van de schaal: dat is de echte afstand in cm.</li><li>Zet om: deel door 100 voor m, en nog eens door 1 000 voor km.</li></ul><p>Bv. 4 cm op 1 : 50 000 → 4 × 50 000 = 200 000 cm = 2 000 m = 2 km.</p>`],
+[`Omgekeerd: van echt naar kaart`,`<p>Zet de echte afstand eerst om naar cm en deel dan door het getal van de schaal. 3 km op 1 : 100 000 → 3 km = 300 000 cm → 300 000 : 100 000 = 3 cm op de kaart.</p>`],
+[`De lijnschaal gebruiken`,`<p>Neem een strookje papier en duid de afstand op de kaart aan met twee streepjes. Leg het strookje langs de lijnschaal en lees af hoeveel meter of kilometer het is. Bij een bochtige weg leg je het strookje stukje per stukje.</p>`]],
+life:[
+[`Fietstocht plannen`,`Leg een touwtje over de route op de fietskaart en meet het met de lijnschaal. Zo weet je of de tocht 15 km of 40 km is.`],
+[`Schaalmodellen`,`Modeltreinen, speelgoedauto’s en poppenhuizen zijn op schaal gemaakt, bv. 1 : 87. Elke centimeter van het model is 87 cm in het echt.`],
+[`Kaart op je gsm`,`Zoom je in, dan verandert de lijnschaal onderaan van 1 km naar 100 m. Hoe verder je inzoomt, hoe meer details je ziet.`],
+[`Bouwtekening`,`Een architect tekent een huis op schaal 1 : 50. Een muur van 5 m wordt 10 cm op papier.`]]},
+
+vergroten:{steps:[
+[`Een vaste verhouding`,`<p>Bij vergroten vermenigvuldig je <b>alle</b> lengtes met hetzelfde getal, de factor. Factor 3: elke zijde wordt 3 keer zo lang. Zo blijft de vorm precies dezelfde.</p>`],
+[`De factor zoeken`,`<p>Deel een lengte van het beeld door de overeenkomstige lengte van het origineel. Origineel 4 cm, beeld 10 cm: 10 : 4 = 2,5. Controleer met een andere zijde: is de figuur goed vergroot, dan krijg je hetzelfde getal.</p>`],
+[`Op ruitjespapier`,`<p>Kies een hoekpunt als start. Tel hoeveel hokjes je naar rechts en omhoog moet voor het volgende hoekpunt, en vermenigvuldig die aantallen met de factor. 2 rechts en 1 omhoog wordt bij factor 2: 4 rechts en 2 omhoog. Zo werk je de hele figuur rond.</p>`],
+[`En de oppervlakte?`,`<p>Bij factor 2 worden lengte én breedte 2 keer zo groot. Een vierkantje van 1 op 1 wordt 2 op 2: daar passen 4 vierkantjes in. De oppervlakte wordt dus 2 × 2 = 4 keer zo groot, niet 2 keer.</p>`]],
+life:[
+[`Inzoomen op je gsm`,`Spreid je twee vingers op een foto, dan vergroot je ze. De gsm maakt breedte en hoogte met hetzelfde getal groter, zodat niemand er uitgerekt uitziet.`],
+[`Een uitgerekte foto`,`Rek je een foto alleen in de breedte uit, dan ziet iedereen er dik uit. Dat is géén vergroting met een vaste verhouding: de vorm verandert.`],
+[`Vergrootglas`,`Een vergrootglas maakt alles bv. 3 keer groter. Een microscoop zelfs 100 keer of meer.`],
+[`Poster drukken`,`Een tekening van 10 cm op 15 cm wordt een poster van 40 cm op 60 cm: factor 4.`]]},
+
+transformaties:{steps:[
+[`Origineel en beeld`,`<p>Bij een transformatie start je met een figuur, het origineel, en maak je er een nieuwe figuur van: het beeld. Teken het beeld in een andere kleur, dan houd je ze makkelijk uit elkaar.</p>`],
+[`Welke transformatie is het?`,`<ul><li>Staat het beeld er precies hetzelfde bij, alleen op een andere plek? <b>Verschuiving</b>.</li><li>Ligt het schuin of op zijn kant, maar is het niet omgeklapt? <b>Draaiing</b>.</li><li>Is het omgeklapt, zoals in een spiegel? <b>Spiegeling</b>.</li><li>Is het groter of kleiner, met dezelfde vorm? <b>Vergroting of verkleining</b>.</li></ul>`],
+[`Omgeklapt of gedraaid?`,`<p>Zet een stip in één hoek van het origineel en zoek waar die stip in het beeld terechtkomt. Kan je het beeld krijgen door de figuur op tafel rond te draaien? Dan is het een draaiing. Moet je de figuur omkeren, met de achterkant naar boven? Dan is het een spiegeling.</p>`],
+[`Projectie`,`<p>Bij een projectie wordt een ruimtefiguur een platte tekening, zoals een schaduw of een aanzicht. De diepte verdwijnt: van een kubus zie je in het vooraanzicht alleen nog een vierkant.</p>`]],
+life:[
+[`Dansen`,`Bij een dansje schuif je opzij (verschuiving), draai je rond (draaiing) en doe je soms de beweging van je buur in spiegelbeeld (spiegeling).`],
+[`Vallende blokjes-game`,`In een game met vallende blokjes kan je de stukjes verschuiven en draaien, maar niet spiegelen.`],
+[`Schaduwen`,`Je schaduw op de grond is een projectie van jezelf: plat, zonder diepte.`],
+[`Stempelen`,`Een stempel drukt een spiegelbeeld af. Daarom staan de letters op de stempel zelf achterstevoren.`]]},
+
+draaien:{steps:[
+[`Drie dingen nodig`,`<p>Een <b>draaipunt</b> (dat blijft stilstaan), een <b>hoek</b> (hoeveel draai je?) en een <b>richting</b> (met de klok mee of tegen de klok in). Ontbreekt er één, dan weet je niet hoe je moet draaien.</p>`],
+[`Punt per punt`,`<p>Tel hoe je van O naar een hoekpunt gaat, bv. 3 rechts en 1 omhoog. Bij een kwartdraai in wijzerzin draait die ‘wandeling’ mee: wat omhoog was, wordt rechts, en wat rechts was, wordt omlaag. Dus: 1 rechts en 3 omlaag.</p><p>Doe dat voor elk hoekpunt en verbind de beelden.</p>`],
+[`De halve draai`,`<p>Bij een halve draai (180°) wordt alles omgekeerd: rechts wordt links en omhoog wordt omlaag. 3 rechts en 1 omhoog wordt 3 links en 1 omlaag.</p>`],
+[`Controleren met calqueerpapier`,`<p>Trek de figuur en punt O over op calqueerpapier. Prik met je potloodpunt in O en draai het papier een kwart rond. Valt je figuur op het beeld dat je tekende? Dan heb je goed gedraaid.</p>`]],
+life:[
+[`Klok`,`De grote wijzer draait in een kwartier een kwartdraai in wijzerzin rond het midden van de klok.`],
+[`Fietswiel`,`Elk spaakje draait rond de as. De as zelf beweegt niet: dat is het draaipunt.`],
+[`Skateboard`,`Een ‘180’ op je skateboard is een halve draai: daarna rijd je achterwaarts. Een ‘360’ is een volledige draai.`],
+[`Sleutel in het slot`,`Een sleutel draai je meestal een kwartdraai of een halve draai om de deur te openen.`]]},
+
+spiegelen:{steps:[
+[`Spiegelen stap voor stap`,`<ul><li>Neem een hoekpunt van de figuur.</li><li>Tel hoeveel hokjes het van de spiegelas ligt, loodrecht gemeten.</li><li>Tel even veel hokjes aan de andere kant van de as: daar komt het beeld.</li><li>Doe dit voor elk hoekpunt en verbind de beelden.</li></ul>`],
+[`Waarom loodrecht?`,`<p>Sta voor een spiegel en steek je hand uit. Het spiegelbeeld van je hand zit recht tegenover je hand, niet schuin ernaast. De lijn tussen een punt en zijn beeld staat altijd loodrecht op de spiegelas.</p>`],
+[`Symmetrie testen`,`<p>Een figuur is symmetrisch als je ze zo kan plooien dat beide helften precies op elkaar vallen. Twijfel je? Knip de figuur uit en plooi ze echt, of zet een spiegeltje op de lijn. Zie je in de spiegel precies de andere helft? Dan is de lijn een symmetrieas.</p>`],
+[`Hoeveel assen?`,`<p>Zoek systematisch: verticaal, horizontaal en de twee schuine richtingen. Regelmatige veelhoeken hebben evenveel assen als zijden. Een cirkel kan je langs elke middellijn plooien: oneindig veel assen.</p>`]],
+life:[
+[`Je gezicht`,`Je gezicht is bijna symmetrisch: een oog links, een oog rechts. Bijna, want niemand is perfect symmetrisch.`],
+[`Vlinders`,`Een vlinder is symmetrisch: plooi hem in gedachten langs zijn lijfje en de vleugels vallen op elkaar.`],
+[`Ziekenwagen`,`Vooraan op een ziekenwagen staat het woord in spiegelschrift. Zo kunnen chauffeurs die voor de ziekenwagen rijden het in hun achteruitkijkspiegel juist lezen.`],
+[`Logo’s en clubsymbolen`,`Veel logo’s zijn symmetrisch: dat ziet er rustig en sterk uit. Zoek er eens een met 1, met 2 en met 4 symmetrieassen.`]]},
+
+congruent:{steps:[
+[`Congruent testen`,`<p>Trek de ene figuur over op calqueerpapier. Kan je het papier zo verschuiven, draaien of omkeren dat de figuur precies op de andere past? Dan zijn ze congruent.</p>`],
+[`Gelijkvormig testen`,`<ul><li>Zijn de hoeken gelijk?</li><li>Is elke zijde met hetzelfde getal vermenigvuldigd? Deel telkens een zijde van de grote figuur door de overeenkomstige zijde van de kleine.</li></ul><p>Krijg je overal hetzelfde getal, dan zijn ze gelijkvormig. Is dat getal 1, dan zijn ze zelfs congruent.</p>`],
+[`Rekenen met gelijkvormige figuren`,`<p>Zoek eerst de factor met twee zijden die bij elkaar horen. Kleine driehoek 3 cm, grote driehoek 9 cm: factor 3. Daarna vermenigvuldig je elke andere zijde van de kleine met 3.</p>`],
+[`Tekenen vanuit een relatie`,`<p>Met één slimme regel kan je een figuur tekenen. Twee paar evenwijdige zijden geven een parallellogram. Een punt op een symmetrieas verbinden met twee punten die elkaars spiegelbeeld zijn, geeft een gelijkbenige driehoek: de twee zijden zijn elkaars spiegelbeeld en dus even lang. Leg altijd uit waarom je regel werkt.</p>`]],
+life:[
+[`Stoelen in de klas`,`Alle stoelen in je klas zijn congruent: zelfde vorm en grootte. Daarom passen ze netjes op elkaar gestapeld.`],
+[`Matroesjka’s`,`Russische poppetjes die in elkaar passen, zijn gelijkvormig: zelfde vorm, telkens kleiner.`],
+[`Kopieermachine`,`Een kopie op 100% is congruent met het origineel. Een kopie op 50% is gelijkvormig: zelfde vorm, half zo groot.`],
+[`Voetbalvelden`,`Een groot voetbalveld en het veldje op de speelplaats zijn meestal niet gelijkvormig: de verhouding tussen lengte en breedte is anders.`]]},
+
+verzamelingen:{steps:[
+[`Sorteren in kringen`,`<p>Teken een kring voor elke eigenschap. Alles wat de eigenschap heeft, zet je in de kring; de rest erbuiten. Bij twee eigenschappen laat je de kringen overlappen: zo krijg je vier gebieden.</p>`],
+[`De vier gebieden`,`<ul><li>Alleen in A: wel eigenschap A, niet B.</li><li>In de doorsnede: A én B.</li><li>Alleen in B: wel B, niet A.</li><li>Buiten beide: geen van de twee.</li></ul><p>Stel bij elk element twee vragen: heeft het A? Heeft het B?</p>`],
+[`En, of, niet`,`<p><b>En</b> is streng: beide eigenschappen moeten kloppen (alleen de doorsnede). <b>Of</b> is ruimer: minstens één moet kloppen (de twee kringen samen). <b>Niet</b> zet iets buiten een kring.</p>`],
+[`Classificeren met meer criteria`,`<p>Je kan sorteren volgens zijden, hoeken, diagonalen, vlak of gebogen … Hoe meer criteria je samen eist, hoe kleiner de groep. Vier gelijke zijden: alle ruiten. Vier gelijke zijden én vier rechte hoeken: alleen nog de vierkanten.</p>`]],
+life:[
+[`Je klas`,`Kring A: wie een fiets heeft. Kring B: wie een huisdier heeft. In de doorsnede staan de kinderen met een fiets én een huisdier.`],
+[`Hobby’s`,`Wie voetbalt of zwemt, staat in minstens één van de twee kringen. Wie allebei doet, staat in de doorsnede.`],
+[`Filters in een app`,`Een filter “pop” én “nieuw” toont minder liedjes dan “pop” of “nieuw”. ‘En’ maakt de groep kleiner, ‘of’ maakt ze groter.`],
+[`Afval sorteren`,`Afval sorteren is classificeren: plastic, papier, glas, restafval. Soms twijfel je, en dan moet je de eigenschappen goed bekijken.`]]},
+
+logica:{steps:[
+[`Uitspraken controleren`,`<p>Lees de uitspraak heel nauwkeurig en tel. Bij “ten minste 2 cirkels zijn rood” tel je de rode cirkels. Zijn het er 2, 3 of meer? Waar. Minder dan 2? Niet waar.</p>`],
+[`Alle en niet alle`,`<p>“Alle” is waar als er geen enkele uitzondering is. Eén tegenvoorbeeld maakt het al onwaar. “Niet alle” is precies het omgekeerde: waar zodra er minstens één uitzondering is.</p>`],
+[`Ten minste en ten hoogste`,`<p>Ten minste 3 = 3 of meer: de ondergrens. Ten hoogste 3 = 3 of minder: de bovengrens, en ook 0 mag. Denk aan een lift met “ten hoogste 8 personen”: met 0 tot 8 mensen mag de lift vertrekken.</p>`],
+[`Als … dan …`,`<p>“Als het regent, dan is de speelplaats nat” is waar. Omgekeerd klopt het niet altijd: de speelplaats kan ook nat zijn omdat ze net werd schoongespoten. Draai een als-dan-zin dus nooit zomaar om.</p>`]],
+life:[
+[`Speelregels`,`Gezelschapsspelen zitten vol logische taal: “Je mag ten hoogste 3 kaarten nemen.” “Als je op een ladder komt, dan klim je omhoog.”`],
+[`Pretpark`,`“Je moet ten minste 1,20 m groot zijn voor deze attractie.” Ben je 1,20 m of groter? Dan mag je mee.`],
+[`Klasafspraken`,`“Niet alle kinderen geven vandaag een spreekbeurt” betekent: sommigen wel, sommigen niet.`],
+[`Wedstrijd`,`“Juist één ploeg wint de beker” betekent: precies één, niet twee en ook niet geen.`]]}
+};
 /* hulpfunctie voor de balk-vraag */
 function countRects(l,b,h,x,y){const faces=[[l,b],[l,b],[l,h],[l,h],[b,h],[b,h]];return faces.filter(f=>(f[0]===x&&f[1]===y)||(f[0]===y&&f[1]===x)).length}
-ST.forEach((s,i)=>s.no=i+1);
+ST.forEach((s,i)=>{s.no=i+1;s.ext=!/GL/.test(s.goals)});
+const byId0=Object.fromEntries(ST.map(s=>[s.id,s]));
+[['vierhoeken',[1]],['ontvouwingen',[3]],['aanzichten',[1,2,3]]].forEach(([id,ix])=>ix.forEach(i=>byId0[id].gens[i].ext=true));
+const isBasis=()=>prog.lvl==='basis';
+const relevant=()=>ST.filter(s=>!(isBasis()&&s.ext));
+const goalChips=g=>{const t=g.split(' · ').map(x=>x.replace('2.4.',''));const b=t.filter(x=>!x.includes('+L')),u=t.filter(x=>x.includes('+L'));return (b.length?`<span class="gl">Basis: ${b.join(', ')}</span>`:'')+(u.length?`<span class="gl u">Uitbreiding: ${u.join(', ')}</span>`:'')};
 const byId=Object.fromEntries(ST.map(s=>[s.id,s]));
 
 /* ========== toestand ========== */
@@ -604,28 +837,29 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}};
 let quiz=null;
 const app=$('#app');
 const QN=8;
-function totals(){const t=ST.reduce((a,s)=>a+(prog[s.id]||0),0);$('#tot').textContent=t;$('#totof').textContent='van '+ST.length*3;$('#meter').style.width=(100*t/(ST.length*3))+'%'}
+function totals(){const rs=relevant();const t=rs.reduce((a,s)=>a+(prog[s.id]||0),0);$('#tot').textContent=t;$('#totof').textContent='van '+rs.length*3+(isBasis()?' (basis)':'');$('#meter').style.width=(100*t/(rs.length*3))+'%'}
 
 /* ========== kaart ========== */
 function renderMap(){quiz=null;document.title='Meetkunde Express';
- app.innerHTML=`<section class="band"><div class="wrap"><div class="map">${LINES.map(L=>{const ss=ST.filter(s=>s.line===L.n);const got=ss.reduce((a,s)=>a+(prog[s.id]||0),0);return `<section class="mline" style="--lc:${L.c};--n:${ss.length}"><div class="lname"><span class="badge">${L.n}</span><h2>${L.name}</h2><span class="cnt">${got} / ${ss.length*3} sterren</span></div><ol class="track">${ss.map(s=>`<li><a class="stop${prog[s.id]===3?' full':''}" href="#${s.id}"><span class="dotc">${s.no}</span><span class="sname">${s.name}</span>${stars(prog[s.id]||0)}</a></li>`).join('')}</ol></section>`}).join('')}</div>
+ const rel=relevant();app.innerHTML=`<section class="band"><div class="wrap"><div class="lvlrow"><b>Niveau</b><div class="seg" role="group" aria-label="Niveau"><button id="lvb" aria-pressed="${isBasis()}">Basis</button><button id="lva" aria-pressed="${!isBasis()}">Basis + uitbreiding</button></div><span class="note">${isBasis()?'Je oefent alleen de basisdoelen. Uitbreidingshaltes blijven open als extra.':'Je oefent alle doelen. Uitbreiding herken je aan de stippelrand of het label <span class="xt" style="--lc:var(--mute)">uitbreiding</span>.'}</span></div><div class="map">${LINES.map(L=>{const ss=ST.filter(s=>s.line===L.n);const rs=ss.filter(s=>rel.includes(s));const got=rs.reduce((a,s)=>a+(prog[s.id]||0),0);return `<section class="mline" style="--lc:${L.c};--n:${ss.length}"><div class="lname"><span class="badge">${L.n}</span><h2>${L.name}</h2><span class="cnt">${got} / ${rs.length*3} sterren</span></div><ol class="track">${ss.map(s=>`<li><a class="stop${prog[s.id]===3?' full':''}${s.ext?' ext':''}${s.ext&&isBasis()?' dim':''}" href="#${s.id}"><span class="dotc">${s.no}</span><span class="sname">${s.name}${s.ext?' <span class="xt">uitbreiding</span>':''}</span>${stars(prog[s.id]||0)}</a></li>`).join('')}</ol></section>`}).join('')}</div>
  <div class="mixrow"><a class="btn" href="#eindrit">Eindrit: 10 vragen door elkaar</a>${prog.mix!=null?`<span class="note">Beste eindrit: ${prog.mix} / 10</span>`:''}<span style="flex:1"></span><span id="rs"><button class="btn alt" id="reset">Sterren wissen</button></span></div>
  <p class="note">Elke halte heeft uitleg met voorbeelden en een rit van ${QN} oefeningen. Alles klopt voor 8 juist geeft 3 sterren, 6 juist 2 sterren, 4 juist 1 ster. Je sterren blijven bewaard in deze browser.</p></div></section>`;
- $('#reset').onclick=()=>{$('#rs').innerHTML=`<span class="confirm"><span>Alle sterren wissen?</span><button class="btn alt" id="rno">Nee</button><button class="btn" id="ryes">Ja, wissen</button></span>`;$('#rno').onclick=renderMap;$('#ryes').onclick=()=>{prog={};save();totals();renderMap()}};
+ const setLvl=v=>{prog.lvl=v;save();renderMap()};$('#lvb').onclick=()=>setLvl('basis');$('#lva').onclick=()=>setLvl('alles');
+ $('#reset').onclick=()=>{$('#rs').innerHTML=`<span class="confirm"><span>Alle sterren wissen?</span><button class="btn alt" id="rno">Nee</button><button class="btn" id="ryes">Ja, wissen</button></span>`;$('#rno').onclick=renderMap;$('#ryes').onclick=()=>{prog={lvl:prog.lvl};save();totals();renderMap()}};
  totals();}
 
 /* ========== halte ========== */
-function head(s,tab){const L=LINES[s.line-1];return `<div class="lhead band"><div class="wrap"><a class="back" href="#">← Kaart</a><div><p>Lijn ${L.n}: ${L.name}, halte ${s.no}</p><h2>${s.full}</h2><p>Doelen: ${s.goals.replace(/ · /g,', ')}</p></div><div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${tab==='uitleg'}" id="tu">Uitleg</button><button class="tab" role="tab" aria-selected="${tab==='oefen'}" id="to">Oefenen</button></div></div></div>`}
+function head(s,tab){const L=LINES[s.line-1];return `<div class="lhead band"><div class="wrap"><a class="back" href="#">← Kaart</a><div><p>Lijn ${L.n}: ${L.name}, halte ${s.no}</p><h2>${s.full}</h2><p class="gls">${goalChips(s.goals)}</p></div><div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected="${tab==='uitleg'}" id="tu">Uitleg</button><button class="tab" role="tab" aria-selected="${tab==='oefen'}" id="to">Oefenen</button></div></div></div>`}
 function renderLearn(s){quiz=null;const L=s.learn();document.title=s.name+' · Meetkunde Express';app.style.setProperty('--lc',LINES[s.line-1].c);
- app.innerHTML=head(s,'uitleg')+`<section class="band"><div class="wrap"><div class="learn"><figure class="lpic">${L.pic}</figure><div class="ltxt">${L.body}<div class="tip"><b>Let op!</b> ${L.tip}</div></div></div><h3>Voorbeelden</h3><div class="exs">${L.ex.map(([q,a])=>`<div class="ex"><p>${q}</p><button class="reveal">Toon antwoord</button><p class="ans" hidden>${a}</p></div>`).join('')}</div><div class="gorow"><button class="btn lc" id="go">Start de oefeningen</button></div></div></section>`;
+ app.innerHTML=head(s,'uitleg')+`<section class="band"><div class="wrap"><div class="learn"><figure class="lpic">${L.pic}</figure><div class="ltxt">${s.ext?`<p class="lvlnote"><span class="xt">uitbreiding</span> Deze halte hoort helemaal bij de uitbreidingsdoelen.</p>`:/\+L/.test(s.goals)?`<p class="lvlnote">Stukjes met <span class="xt">uitbreiding</span> horen bij de uitbreidingsdoelen.${isBasis()?' Je oefent nu alleen de basis: die vragen krijg je niet.':' In de oefeningen krijgen die vragen hetzelfde label.'}</p>`:''}${L.body}<div class="tip"><b>Let op!</b> ${L.tip}</div></div></div>${(E=>E?`<h3>Meer uitleg, stap voor stap</h3><div class="more">${E.steps.map(([t,h])=>`<section class="mo"><h4>${t}</h4>${h}</section>`).join('')}</div><h3>Zo kom je het tegen</h3><div class="life">${E.life.map(([t,q])=>`<div class="lf"><b>${t}</b><p>${q}</p></div>`).join('')}</div>`:'')(EXTRA[s.id])}<h3>Voorbeelden</h3><div class="exs">${L.ex.map(([q,a])=>`<div class="ex"><p>${q}</p><button class="reveal">Toon antwoord</button><p class="ans" hidden>${a}</p></div>`).join('')}</div><div class="gorow"><button class="btn lc" id="go">Start de oefeningen</button></div></div></section>`;
  app.querySelectorAll('.reveal').forEach(b=>b.onclick=()=>{b.nextElementSibling.hidden=false;b.remove()});
  $('#to').onclick=$('#go').onclick=()=>startQuiz(s);$('#tu').onclick=()=>renderLearn(s);window.scrollTo(0,0)}
 
 /* ========== oefenen ========== */
-function makeQs(list,n){const qs=[],seen=new Set();let order=[];for(let i=0;qs.length<n&&i<n*30;i++){if(!order.length)order=shuffle(list);const [st,g]=order.pop();let q;try{q=g()}catch(e){console.error(e);continue}const sig=q.q+'|'+(q.pic||'').length+'|'+q.choices?.join('').length;if(seen.has(sig))continue;seen.add(sig);q.st=st;qs.push(q)}return qs}
-function startQuiz(s){const mix=!s;const list=mix?ST.flatMap(x=>x.gens.map(g=>[x,g])):s.gens.map(g=>[s,g]);quiz={s,mix,qs:makeQs(mix?shuffle(list).slice(0,40):list,mix?10:QN),i:0,score:0,res:[]};if(mix){app.style.setProperty('--lc','var(--l5)')}renderQ();window.scrollTo(0,0)}
+function makeQs(list,n,basisOnly){const qs=[],seen=new Set();let order=[];for(let i=0;qs.length<n&&i<n*30;i++){if(!order.length)order=shuffle(list);const [st,g]=order.pop();let q;try{q=g()}catch(e){console.error(e);continue}const sig=q.q+'|'+(q.pic||'').length+'|'+q.choices?.join('').length;if(g.ext||st.ext)q.ext=true;if(basisOnly&&q.ext&&!st.ext)continue;if(seen.has(sig))continue;seen.add(sig);q.st=st;qs.push(q)}return qs}
+function startQuiz(s){const mix=!s;const list=mix?relevant().flatMap(x=>x.gens.map(g=>[x,g])):s.gens.map(g=>[s,g]);quiz={s,mix,qs:makeQs(mix?shuffle(list).slice(0,40):list,mix?10:QN,isBasis()),i:0,score:0,res:[]};if(mix){app.style.setProperty('--lc','var(--l5)')}renderQ();window.scrollTo(0,0)}
 function renderQ(){const Q=quiz.qs[quiz.i];const s=quiz.s;const n=quiz.qs.length;
- const top=mixHead()+`<section class="band"><div class="quiz"><div class="qtop"><div class="pips">${quiz.qs.map((_,i)=>`<span class="pip ${i<quiz.i?(quiz.res[i]?'ok':'no'):i===quiz.i?'now':''}"></span>`).join('')}</div><span class="qn">Vraag ${quiz.i+1} van ${n}</span></div><div class="qcard" id="qc">${quiz.mix?`<span class="from" style="color:${LINES[Q.st.line-1].c}">${Q.st.name}</span>`:''}<p class="qq">${Q.q}</p>`;
+ const top=mixHead()+`<section class="band"><div class="quiz"><div class="qtop"><div class="pips">${quiz.qs.map((_,i)=>`<span class="pip ${i<quiz.i?(quiz.res[i]?'ok':'no'):i===quiz.i?'now':''}"></span>`).join('')}</div><span class="qn">Vraag ${quiz.i+1} van ${n}</span></div><div class="qcard" id="qc">${quiz.mix?`<span class="from" style="color:${LINES[Q.st.line-1].c}">${Q.st.name}</span>`:''}${Q.ext?`<span class="xt qx">uitbreiding</span>`:''}<p class="qq">${Q.q}</p>`;
  let body='';
  if(Q.kind==='mc'){const pics=Q.choices.some(c=>String(c).startsWith('<svg'));if(Q.pic)body+=`<div class="qpic">${Q.pic}</div>`;body+=`<div class="chs${pics?' pics':''}">${Q.choices.map((c,i)=>`<button class="ch" data-i="${i}"><span class="k">${pics?'ABCDE'[i]:i+1}</span>${c}</button>`).join('')}</div>`}
  if(Q.kind==='num'){if(Q.pic)body+=`<div class="qpic">${Q.pic}</div>`;body+=`<form class="numrow" id="nf"><label for="numin" class="note">Jouw antwoord</label><input id="numin" inputmode="decimal" autocomplete="off" aria-label="Jouw antwoord"><span class="u">${Q.unit||''}</span><button class="btn lc" type="submit">Controleer</button></form>`}
